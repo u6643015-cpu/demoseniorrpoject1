@@ -8,13 +8,13 @@ The deployable static website is in `dist/`. GitHub Pages publishes that directo
 
 ## Local preview
 
-Run a static web server from the repository root, for example:
+Run from the repository root:
 
 ```sh
-python3 -m http.server 4173 --directory dist
+npm run dev
 ```
 
-Then open `http://localhost:4173`.
+This builds the static site into `dist/` and serves it at `http://localhost:4173`. The admin dashboard is available at `http://localhost:4173/admin.html`.
 
 ## Current scope
 
