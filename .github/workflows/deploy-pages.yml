@@ -31,7 +31,7 @@ jobs:
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: Downloads/demoseniorrpoject1-main/twar-mal/front-end
 
       - name: Deploy website
         id: deployment
