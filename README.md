@@ -4,7 +4,7 @@ A responsive luxury travel website for customizable journeys across Thailand.
 
 ## Website
 
-The deployable static website is in `dist/`. GitHub Pages publishes that directory automatically whenever `main` is updated.
+The deployable static website is built into `dist/`. GitHub Actions builds and publishes it to GitHub Pages whenever changes are pushed to `main`.
 
 ## Local preview
 
@@ -39,6 +39,7 @@ This is a frontend-only demonstration. The admin workspace stores its sample cha
 Run the full catalogue, markup, and calculation matrix:
 
 ```sh
+npm run build
 node tests/audit.mjs
 node tests/admin-audit.mjs
 ```
