@@ -42,7 +42,7 @@ Object.assign(translations.en, {
   "legal.rental.title": "Vehicle rental terms",
   "legal.rental.copy": "Drivers must meet the confirmed age, licence, identity, deposit, and insurance requirements. Fuel, tolls, parking, ferries, overtime, traffic fines, damage, and late return charges are confirmed before payment. Koh Larn permits motorcycle rental only through this planner.",
   "legal.privacy.title": "Privacy & prototype data",
-  "legal.privacy.copy": "This version is a frontend demonstration. Planner details stay in the current browser session and test account names may be stored on this device. Do not enter real passwords or card details. A production privacy notice and secure data controls are required before collecting customer information.",
+  "legal.privacy.copy": "This is a prototype. Account names and email addresses are handled by the configured account API; passwords are hashed on the server and session cookies are HttpOnly. Planner details remain in this browser session. Do not use real customer or payment information. A reviewed privacy notice and production security controls are required before launch.",
   "legal.scope.title": "Service scope",
   "legal.scope.copy": "Twar Mal arranges the local itinerary, selected activity allowance, hotel, and local transportation after arrival. Flights and intercity bus or train tickets are not sold here. Travelers remain responsible for passports, visas, travel insurance, personal expenses, and following local laws.",
   "legal.draft": "Policy draft for demonstration and academic review · professional legal review is required before commercial launch."
@@ -59,7 +59,7 @@ Object.assign(translations.th, {
   "legal.rental.title": "เงื่อนไขการเช่ารถ",
   "legal.rental.copy": "ผู้ขับต้องผ่านข้อกำหนดเรื่องอายุ ใบขับขี่ เอกสารยืนยันตัวตน เงินมัดจำ และประกันภัย ค่าเชื้อเพลิง ทางด่วน ที่จอดรถ เรือเฟอร์รี ล่วงเวลา ค่าปรับ ความเสียหาย และคืนรถล่าช้าจะยืนยันก่อนชำระเงิน สำหรับเกาะล้าน ระบบนี้ให้เช่าได้เฉพาะมอเตอร์ไซค์",
   "legal.privacy.title": "ความเป็นส่วนตัวและข้อมูลต้นแบบ",
-  "legal.privacy.copy": "เวอร์ชันนี้เป็นตัวอย่างฝั่งหน้าเว็บ รายละเอียดในแพลนเนอร์อยู่ในเซสชันเบราว์เซอร์ และชื่อบัญชีทดลองอาจบันทึกไว้ในอุปกรณ์นี้ ห้ามใช้รหัสผ่านหรือข้อมูลบัตรจริง ก่อนเก็บข้อมูลลูกค้าต้องมีประกาศความเป็นส่วนตัวและระบบรักษาความปลอดภัยสำหรับใช้งานจริง",
+  "legal.privacy.copy": "เว็บไซต์นี้เป็นต้นแบบ ชื่อและอีเมลของบัญชีจะส่งไปยัง API ที่กำหนด รหัสผ่านจะถูกแฮชบนเซิร์ฟเวอร์ และคุกกี้เซสชันเป็นแบบ HttpOnly รายละเอียดในแพลนเนอร์อยู่ในเซสชันเบราว์เซอร์ ห้ามใช้ข้อมูลลูกค้าหรือข้อมูลชำระเงินจริง ก่อนเปิดใช้งานจริงต้องมีประกาศความเป็นส่วนตัวและระบบรักษาความปลอดภัยที่ผ่านการตรวจสอบ",
   "legal.scope.title": "ขอบเขตบริการ",
   "legal.scope.copy": "Twar Mal จัดแผนเที่ยว งบกิจกรรมที่เลือก โรงแรม และการเดินทางในพื้นที่หลังลูกค้ามาถึง เราไม่ขายตั๋วเครื่องบิน รถโดยสารระหว่างเมือง หรือตั๋วรถไฟ ผู้เดินทางรับผิดชอบหนังสือเดินทาง วีซ่า ประกันการเดินทาง ค่าใช้จ่ายส่วนตัว และการปฏิบัติตามกฎหมายท้องถิ่น",
   "legal.draft": "ร่างนโยบายสำหรับการสาธิตและการประเมินทางวิชาการ · ต้องผ่านการตรวจสอบทางกฎหมายก่อนเปิดให้บริการเชิงพาณิชย์"
@@ -1725,7 +1725,11 @@ qsa(".account-trigger").forEach((button) => button.addEventListener("click", () 
   accountModal.classList.add("open");
   accountModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
-  setTimeout(() => qs("[data-account-tab]", accountModal).focus(), 100);
+  setTimeout(() => {
+    const authenticatedPanel = qs("[data-authenticated-panel]:not([hidden])", accountModal);
+    const focusTarget = authenticatedPanel ? qs("[data-auth-logout]", authenticatedPanel) : qs("[data-account-tab].active", accountModal);
+    focusTarget?.focus();
+  }, 100);
 }));
 
 qsa("[data-account-tab]").forEach((button) => button.addEventListener("click", () => {
@@ -1734,29 +1738,6 @@ qsa("[data-account-tab]").forEach((button) => button.addEventListener("click", (
   qs("#signin-form").hidden = button.dataset.accountTab !== "signin";
   qs("#signup-form").hidden = button.dataset.accountTab !== "signup";
 }));
-
-function setAccountName(name) {
-  qsa(".account-trigger").forEach((button) => { button.textContent = `Hi, ${name.split(" ")[0]}`; });
-  localStorage.setItem("twarMalGuest", name);
-}
-
-qs("#signin-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  setAccountName("Traveler");
-  closeModal(accountModal);
-  showToast("Welcome back. Your preview account is ready.");
-});
-
-qs("#signup-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  const name = qs("#signup-name").value.trim();
-  setAccountName(name || "Traveler");
-  closeModal(accountModal);
-  showToast("Preview account created on this device.");
-});
-
-const savedGuest = localStorage.getItem("twarMalGuest");
-if (savedGuest) setAccountName(savedGuest);
 
 function applyCurrentLanguage() {
   document.documentElement.lang = currentLanguage;
@@ -1774,8 +1755,6 @@ function applyCurrentLanguage() {
   else renderItineraryPlans();
   calculateEstimate();
   if (!bookingReview.hidden) plannerForm.requestSubmit();
-  const guest = localStorage.getItem("twarMalGuest");
-  if (guest) setAccountName(guest);
 }
 
 qsa(".lang-toggle").forEach((button) => button.addEventListener("click", () => {

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="auth-api-origin" content="" />
+    <meta name="theme-color" content="#0d4d43" />
+    <link rel="icon" href="assets/twar-mal-logo.jpeg" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="auth.css" />
+    <title>Sign in | Twar Mal</title>
+  </head>
+  <body>
+    <main class="auth-shell">
+      <a class="auth-brand" href="index.html" aria-label="Twar Mal home">
+        <img src="assets/twar-mal-logo.jpeg" alt="Twar Mal" />
+      </a>
+      <section class="auth-card" aria-labelledby="login-title">
+        <p class="auth-eyebrow">WELCOME BACK</p>
+        <h1 id="login-title">Sign in to your account.</h1>
+        <p class="auth-intro">Continue planning your Thailand journey.</p>
+        <p class="auth-warning" data-auth-config-error hidden role="status"></p>
+        <form class="auth-form" id="login-form" data-auth-form="login">
+          <label class="auth-field" for="login-email">
+            Email
+            <input id="login-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          </label>
+          <label class="auth-field" for="login-password">
+            Password
+            <span class="auth-password">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+              <button type="button" data-toggle-password="login-password" aria-label="Show password">Show</button>
+            </span>
+          </label>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">Sign in</button>
+        </form>
+        <section class="auth-signed-in" data-authenticated-panel hidden aria-live="polite">
+          <h2>You're signed in.</h2>
+          <p data-auth-user-name></p>
+          <p data-auth-user-email></p>
+          <button type="button" data-auth-logout>Sign out</button>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
+        </section>
+        <p class="auth-switch">New to Twar Mal? <a href="signup.html">Create an account</a></p>
+        <a class="auth-back" href="index.html">← Back to the website</a>
+      </section>
+    </main>
+    <script src="auth.js" defer></script>
+  </body>
+</html>

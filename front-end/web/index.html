@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Twar Mal creates flexible luxury journeys across Thailand with curated stays, dining, local transportation, and self-drive rentals." />
     <meta name="theme-color" content="#0d4d43" />
+    <meta name="auth-api-origin" content="__AUTH_API_ORIGIN__" />
     <link rel="icon" href="assets/twar-mal-logo.jpeg" type="image/jpeg" />
     <title>Twar Mal | Thailand, tailored to you</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -463,24 +464,36 @@
         <img src="assets/twar-mal-logo.jpeg" alt="Twar Mal" />
         <h2 id="account-title">Welcome to Twar Mal.</h2>
         <p>Save your journey and return whenever you are ready.</p>
-        <p class="demo-warning"><strong>Frontend demonstration only.</strong> Do not use a real password. No account is sent to a server.</p>
+        <p class="demo-warning"><strong>Account security.</strong> Use a unique password. Your password is sent only to the configured account API and is never stored in the browser.</p>
+        <p class="auth-warning" data-auth-config-error hidden role="status"></p>
         <div class="account-tabs"><button class="active" type="button" data-account-tab="signin">Sign in</button><button type="button" data-account-tab="signup">Create account</button></div>
-        <form id="signin-form" class="account-form">
-          <label class="field"><span>Email</span><input type="email" required autocomplete="off" placeholder="demo@example.com" /></label>
-          <label class="field"><span>Password</span><input type="password" required autocomplete="off" placeholder="Use a test password" /></label>
+        <form id="signin-form" class="account-form" data-auth-form="login">
+          <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" maxlength="254" /></label>
+          <label class="field"><span>Password</span><input name="password" type="password" required autocomplete="current-password" /></label>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
           <button class="button button-full" type="submit">Sign in</button>
         </form>
-        <form id="signup-form" class="account-form" hidden>
-          <label class="field"><span>Name</span><input id="signup-name" type="text" required autocomplete="name" placeholder="Your name" /></label>
-          <label class="field"><span>Email</span><input type="email" required autocomplete="off" placeholder="demo@example.com" /></label>
-          <label class="field"><span>Password</span><input type="password" required minlength="8" autocomplete="off" placeholder="Use at least 8 test characters" /></label>
+        <form id="signup-form" class="account-form" data-auth-form="signup" hidden>
+          <label class="field"><span>Name</span><input id="signup-name" name="name" type="text" required minlength="2" maxlength="80" autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input name="email" type="email" required maxlength="254" autocomplete="email" /></label>
+          <label class="field"><span>Password</span><input name="password" type="password" required minlength="8" autocomplete="new-password" /></label>
+          <label class="field"><span>Confirm password</span><input name="confirmPassword" type="password" required minlength="8" autocomplete="new-password" /></label>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
           <button class="button button-full" type="submit">Create account</button>
         </form>
-        <small>Account access is a frontend preview. Secure authentication will be connected before launch.</small>
+        <section class="auth-signed-in" data-authenticated-panel hidden aria-live="polite">
+          <strong>You're signed in.</strong>
+          <p data-auth-user-name></p>
+          <p data-auth-user-email></p>
+          <button type="button" data-auth-logout>Sign out</button>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
+        </section>
+        <small><a href="login.html">Open the full sign-in page</a> · <a href="signup.html">Create an account</a></small>
       </section>
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="app.js"></script>
+    <script src="auth.js"></script>
   </body>
 </html>

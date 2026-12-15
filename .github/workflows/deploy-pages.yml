@@ -30,13 +30,20 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install account API dependencies
+        run: npm ci --prefix backend
+
       - name: Build website
+        env:
+          AUTH_API_ORIGIN: ${{ vars.AUTH_API_ORIGIN }}
         run: npm run build
 
       - name: Validate website
         run: |
           node tests/audit.mjs
           node tests/admin-audit.mjs
+          node --test tests/auth-api.test.cjs
+          node tests/auth-ui-audit.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

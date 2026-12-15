@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="auth-api-origin" content="" />
+    <meta name="theme-color" content="#0d4d43" />
+    <link rel="icon" href="assets/twar-mal-logo.jpeg" type="image/jpeg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=DM+Serif+Display&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="auth.css" />
+    <title>Create account | Twar Mal</title>
+  </head>
+  <body>
+    <main class="auth-shell">
+      <a class="auth-brand" href="index.html" aria-label="Twar Mal home">
+        <img src="assets/twar-mal-logo.jpeg" alt="Twar Mal" />
+      </a>
+      <section class="auth-card" aria-labelledby="signup-title">
+        <p class="auth-eyebrow">YOUR JOURNEY STARTS HERE</p>
+        <h1 id="signup-title">Create your account.</h1>
+        <p class="auth-intro">Save your details and return to your travel plans.</p>
+        <p class="auth-warning" data-auth-config-error hidden role="status"></p>
+        <form class="auth-form" id="signup-form" data-auth-form="signup">
+          <label class="auth-field" for="signup-name">
+            Name
+            <input id="signup-name" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required />
+          </label>
+          <label class="auth-field" for="signup-email">
+            Email
+            <input id="signup-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+          </label>
+          <label class="auth-field" for="signup-password">
+            Password
+            <span class="auth-password">
+              <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+              <button type="button" data-toggle-password="signup-password" aria-label="Show password">Show</button>
+            </span>
+          </label>
+          <label class="auth-field" for="signup-confirm-password">
+            Confirm password
+            <span class="auth-password">
+              <input id="signup-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+              <button type="button" data-toggle-password="signup-confirm-password" aria-label="Show password">Show</button>
+            </span>
+          </label>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
+          <button class="auth-submit" type="submit">Create account</button>
+        </form>
+        <section class="auth-signed-in" data-authenticated-panel hidden aria-live="polite">
+          <h2>You're signed in.</h2>
+          <p data-auth-user-name></p>
+          <p data-auth-user-email></p>
+          <button type="button" data-auth-logout>Sign out</button>
+          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
+        </section>
+        <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+        <a class="auth-back" href="index.html">← Back to the website</a>
+      </section>
+    </main>
+    <script src="auth.js" defer></script>
+  </body>
+</html>
