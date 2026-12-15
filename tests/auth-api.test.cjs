@@ -37,7 +37,7 @@ const users = {
 
 setDatabase({
   collection(name) {
-    assert.equal(name, "user_login");
+    assert.equal(name, "users");
     return users;
   }
 });
@@ -62,8 +62,8 @@ test("health endpoint reports readiness without exposing configuration", async (
   assert.deepEqual(await response.json(), { status: "ok" });
 });
 
-test("native MongoDB driver targets the existing user_login collection", () => {
-  assert.equal(userCollectionName, "user_login");
+test("native MongoDB driver targets the users collection", () => {
+  assert.equal(userCollectionName, "users");
 });
 
 test("database name comes from explicit config or the URI database path", () => {

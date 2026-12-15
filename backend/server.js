@@ -41,7 +41,7 @@ function resolveDatabaseName(uri, configuredName) {
   const uriDatabaseName = new URL(uri).pathname.replace(/^\/+/, "").split("/")[0];
   const databaseName = (configuredName || decodeURIComponent(uriDatabaseName)).trim();
   if (!databaseName) {
-    throw new Error("Set MONGODB_DB in backend/.env to the Atlas database containing user_login.");
+    throw new Error("Set MONGODB_DB in backend/.env to the Atlas database for Twar Mal accounts.");
   }
   if (databaseName.includes("/") || databaseName.includes("\\") || databaseName.includes("\0")) {
     throw new Error("MONGODB_DB must be a database name, not a path.");

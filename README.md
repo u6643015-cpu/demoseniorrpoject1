@@ -37,9 +37,9 @@ The planner and admin workspace are still frontend prototypes; their sample chan
 
 ## Account sign-in and signup
 
-The login and signup pages use the Express API in `backend/` and the official MongoDB Node.js driver to connect directly to Atlas. Accounts are stored in the `user_login` collection in the configured database, passwords are hashed with bcrypt, and signed-in sessions use an HttpOnly cookie. Email verification and password recovery are not included yet.
+The login and signup pages use the Express API in `backend/` and the official MongoDB Node.js driver to connect directly to Atlas. Accounts are stored in the `users` collection in the configured database, passwords are hashed with bcrypt, and signed-in sessions use an HttpOnly cookie. Email verification and password recovery are not included yet.
 
-For local development, create a MongoDB database, copy `backend/.env.example` to `backend/.env`, set `MONGODB_URI`, set `MONGODB_DB` to the exact Atlas database containing `user_login`, and set a private random `JWT_SECRET` of at least 32 bytes. Keep `.env` private; never commit real credentials. If the URI has no database path, `MONGODB_DB` is required.
+For local development, create a MongoDB database, copy `backend/.env.example` to `backend/.env`, set `MONGODB_URI`, set `MONGODB_DB` to the Atlas database for Twar Mal accounts, and set a private random `JWT_SECRET` of at least 32 bytes. Keep `.env` private; never commit real credentials. If the URI has no database path, `MONGODB_DB` is required.
 
 In one terminal, start the API:
 
