@@ -30,17 +30,22 @@ jobs:
         with:
           node-version: 22
 
+      - name: Install map library
+        run: npm ci --omit=dev --ignore-scripts
+
       - name: Install account API dependencies
         run: npm ci --prefix backend
 
       - name: Build website
         env:
           AUTH_API_ORIGIN: ${{ vars.AUTH_API_ORIGIN }}
+          GOOGLE_MAPS_BROWSER_KEY: ${{ secrets.GOOGLE_MAPS_BROWSER_KEY }}
         run: npm run build
 
       - name: Validate website
         run: |
           node tests/audit.mjs
+          node tests/places-audit.mjs
           node tests/admin-audit.mjs
           node --test tests/auth-api.test.cjs
           node tests/auth-ui-audit.mjs

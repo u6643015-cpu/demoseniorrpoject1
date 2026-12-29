@@ -1,0 +1,20 @@
+Twar Mal Thailand place guide
+
+Map data © OpenStreetMap contributors, available under the Open Database
+License (ODbL) 1.0. The derived place database in this directory is also
+offered under ODbL 1.0.
+
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+https://download.geofabrik.de/asia/thailand.html
+
+The guide contains a filtered, ranked subset of named attractions, settlements,
+islands and food venues around the supported destinations. Each destination
+file records the source snapshot date. The build also derives a search index
+from these files. Records include an OpenStreetMap feature ID (n for node, w for
+way, r for relation). Area pins use bounding box centers. Nearby streets are
+inferred from road geometry. These positions are approximate.
+
+Mae Kampong uses both local spellings from the map and additional search
+aliases. The label for nearby places indicates proximity to the village.
+Visitor information: https://www.tourismthailand.org/attraction/mae-kampong-village

@@ -42,7 +42,7 @@ Object.assign(translations.en, {
   "legal.rental.title": "Vehicle rental terms",
   "legal.rental.copy": "Drivers must meet the confirmed age, licence, identity, deposit, and insurance requirements. Fuel, tolls, parking, ferries, overtime, traffic fines, damage, and late return charges are confirmed before payment. Koh Larn permits motorcycle rental only through this planner.",
   "legal.privacy.title": "Privacy & prototype data",
-  "legal.privacy.copy": "This is a prototype. Account names and email addresses are handled by the configured account API; passwords are hashed on the server and session cookies are HttpOnly. Planner details remain in this browser session. Do not use real customer or payment information. A reviewed privacy notice and production security controls are required before launch.",
+  "legal.privacy.copy": "Your account stores trips and test booking requests when you choose to save them, including itinerary and accessibility notes. Use sample travel information. Never enter real card details. The map loads tiles from OpenStreetMap. Route previews share the start and destination with the routing provider.",
   "legal.scope.title": "Service scope",
   "legal.scope.copy": "Twar Mal arranges the local itinerary, selected activity allowance, hotel, and local transportation after arrival. Flights and intercity bus or train tickets are not sold here. Travelers remain responsible for passports, visas, travel insurance, personal expenses, and following local laws.",
   "legal.draft": "Policy draft for demonstration and academic review · professional legal review is required before commercial launch."
@@ -59,7 +59,7 @@ Object.assign(translations.th, {
   "legal.rental.title": "เงื่อนไขการเช่ารถ",
   "legal.rental.copy": "ผู้ขับต้องผ่านข้อกำหนดเรื่องอายุ ใบขับขี่ เอกสารยืนยันตัวตน เงินมัดจำ และประกันภัย ค่าเชื้อเพลิง ทางด่วน ที่จอดรถ เรือเฟอร์รี ล่วงเวลา ค่าปรับ ความเสียหาย และคืนรถล่าช้าจะยืนยันก่อนชำระเงิน สำหรับเกาะล้าน ระบบนี้ให้เช่าได้เฉพาะมอเตอร์ไซค์",
   "legal.privacy.title": "ความเป็นส่วนตัวและข้อมูลต้นแบบ",
-  "legal.privacy.copy": "เว็บไซต์นี้เป็นต้นแบบ ชื่อและอีเมลของบัญชีจะส่งไปยัง API ที่กำหนด รหัสผ่านจะถูกแฮชบนเซิร์ฟเวอร์ และคุกกี้เซสชันเป็นแบบ HttpOnly รายละเอียดในแพลนเนอร์อยู่ในเซสชันเบราว์เซอร์ ห้ามใช้ข้อมูลลูกค้าหรือข้อมูลชำระเงินจริง ก่อนเปิดใช้งานจริงต้องมีประกาศความเป็นส่วนตัวและระบบรักษาความปลอดภัยที่ผ่านการตรวจสอบ",
+  "legal.privacy.copy": "บัญชีของคุณจะเก็บทริปและคำขอจองทดสอบที่คุณเลือกบันทึก รวมถึงแผนเที่ยวและบันทึกการเข้าถึง โปรดใช้ข้อมูลตัวอย่างและห้ามกรอกข้อมูลบัตรจริง แผนที่ใช้ข้อมูลจาก OpenStreetMap การแสดงเส้นทางจะส่งจุดเริ่มต้นและจุดหมายไปยังผู้ให้บริการเส้นทาง",
   "legal.scope.title": "ขอบเขตบริการ",
   "legal.scope.copy": "Twar Mal จัดแผนเที่ยว งบกิจกรรมที่เลือก โรงแรม และการเดินทางในพื้นที่หลังลูกค้ามาถึง เราไม่ขายตั๋วเครื่องบิน รถโดยสารระหว่างเมือง หรือตั๋วรถไฟ ผู้เดินทางรับผิดชอบหนังสือเดินทาง วีซ่า ประกันการเดินทาง ค่าใช้จ่ายส่วนตัว และการปฏิบัติตามกฎหมายท้องถิ่น",
   "legal.draft": "ร่างนโยบายสำหรับการสาธิตและการประเมินทางวิชาการ · ต้องผ่านการตรวจสอบทางกฎหมายก่อนเปิดให้บริการเชิงพาณิชย์"
@@ -320,27 +320,26 @@ let appliedBestFitOverage = false;
 let budgetTierRecalculation = false;
 let plannerReturnFocus = null;
 let accountReturnFocus = null;
+let editingTripId = null;
+let planDestination;
+let planDuration;
 
 const l = (english, thai) => currentLanguage === "th" ? thai : english;
 
 const plannerStaticCopy = [
-  ["#planner-modal .planner-heading .eyebrow", "DESIGN YOUR JOURNEY", "ออกแบบการเดินทางของคุณ"],
-  ["#planner-title", "A few details.<br><em>Endless possibilities.</em>", "รายละเอียดเพียงเล็กน้อย<br><em>สร้างความเป็นไปได้ไม่สิ้นสุด</em>", "html"],
   ["label:has(#planner-destination) > span", "Destination", "จุดหมาย"],
-  ["label:has(#planner-duration) > span", "Journey length", "ระยะเวลาเดินทาง"],
+  ["label:has(#planner-duration) > span", "Duration", "ระยะเวลา"],
   ["#planner-duration option[value='1']", "1 day", "1 วัน"],
   ["#planner-duration option[value='3']", "3 days", "3 วัน"],
   ["#planner-duration option[value='7']", "1 week", "1 สัปดาห์"],
   ["#planner-duration option[value='14']", "2 weeks", "2 สัปดาห์"],
   ["#planner-duration option[value='custom']", "Custom duration", "กำหนดจำนวนวันเอง"],
   ["label:has(#custom-days) > span", "Number of days", "จำนวนวัน"],
-  ["label:has(#traveler-count) > span", "Total travelers", "จำนวนผู้เดินทางทั้งหมด"],
   ["#traveler-composition-title", "Who is traveling?", "มีใครร่วมเดินทางบ้าง?"],
-  [".traveler-composition-head > span", "Maximum 12 guests · the same package estimate is used per traveler until the final quote.", "สูงสุด 12 คน · ใช้อัตราแพ็กเกจประมาณการเดียวกันต่อคนจนกว่าจะมีใบเสนอราคาสุดท้าย"],
-  ["label:has(#adult-count) > span", "Adults", "ผู้ใหญ่"],
-  ["label:has(#child-count) > span", "Children", "เด็ก"],
-  ["label:has(#senior-count) > span", "Seniors", "ผู้สูงอายุ"],
-  ["label:has(#start-date) > span", "Preferred start date", "วันที่ต้องการเริ่มเดินทาง"],
+  ["label[for='adult-count']", "Adults", "ผู้ใหญ่"],
+  ["label[for='child-count']", "Children", "เด็ก"],
+  ["label[for='senior-count']", "Seniors", "ผู้สูงอายุ"],
+  ["label:has(#start-date) > span", "Start date", "วันเริ่มเดินทาง"],
   ["label:has(#planner-style) > span", "Travel style", "สไตล์การเดินทาง"],
   ["#planner-style option:nth-child(1)", "Slow & serene", "สบายและสงบ"],
   ["#planner-style option:nth-child(2)", "Social & vibrant", "สนุกและมีสีสัน"],
@@ -361,17 +360,13 @@ const plannerStaticCopy = [
   ["#accessibility-level option[value='sensory']", "Visual, hearing, or sensory support", "การช่วยเหลือด้านการมองเห็น การได้ยิน หรือประสาทสัมผัส"],
   ["#accessibility-level option[value='other']", "Other requirement", "ความต้องการอื่น"],
   ["label:has(#accessibility-notes) > span", "Accessibility notes · optional", "รายละเอียดการเข้าถึง · ไม่บังคับ"],
-  [".trip-scope-note strong", "What Twar Mal arranges", "สิ่งที่ Twar Mal จัดให้"],
-  [".trip-scope-note span:nth-child(2)", "Your editable itinerary, selected activity allowance, hotel, and local transportation after arrival.", "แผนเที่ยวที่แก้ไขได้ งบกิจกรรมที่เลือก โรงแรม และการเดินทางในพื้นที่หลังมาถึง"],
-  [".trip-scope-note span:nth-child(3)", "<b>Not sold here:</b> flights, intercity bus or train tickets, and restaurant or delivery bills.", "<b>ไม่ได้จำหน่ายที่นี่:</b> ตั๋วเครื่องบิน รถโดยสารหรือรถไฟระหว่างเมือง และค่าอาหารหรือเดลิเวอรี", "html"],
-  [".budget-kicker", "SMART BUDGET PLANNER", "ระบบวางแผนงบอัจฉริยะ"],
-  ["#budget-title", "What is your total trip budget?", "งบรวมสำหรับทริปของคุณเท่าไร?"],
-  [".budget-advisor-head > div:first-child > p", "Tell us your minimum and maximum total in THB. We will match the travel package, hotel room, included activity allowance, transportation, and an optional meal budget.", "ระบุงบขั้นต่ำและสูงสุดเป็นเงินบาท เราจะจับคู่แพ็กเกจ ห้องพัก งบกิจกรรมที่รวมอยู่ การเดินทาง และงบอาหารที่เลือกใส่ได้"],
+  ["#budget-title", "Your trip budget", "งบประมาณสำหรับทริป"],
+  [".budget-advisor-head > div:first-child > p", "Set a range for the whole group in Thai baht. You can save a draft without a budget.", "ระบุงบรวมของทุกคนเป็นบาท บันทึกทริปไว้ก่อนได้แม้ยังไม่มีงบประมาณ"],
   ["label[for='trip-budget-min'] > span", "Minimum budget · THB", "งบขั้นต่ำ · บาท"],
   ["label[for='trip-budget-min'] > small", "The least you plan to spend.", "ยอดต่ำสุดที่วางแผนจะใช้"],
   ["label[for='trip-budget-max'] > span", "Maximum budget · THB", "งบสูงสุด · บาท"],
   ["label[for='trip-budget-max'] > small", "Your limit for the website total plus any meal budget you enter.", "วงเงินสูงสุดสำหรับยอดเว็บไซต์รวมกับงบอาหารที่คุณระบุ"],
-  ["#apply-budget", "Use best-fit suggestions", "ใช้คำแนะนำที่เหมาะที่สุด"],
+  ["#apply-budget", "Apply best fit", "ใช้ตัวเลือกแนะนำ"],
   ["#budget-recommendations article:nth-child(1) > span", "01 · TRAVEL PACKAGE", "01 · แพ็กเกจท่องเที่ยว"],
   ["#budget-recommendations article:nth-child(2) > span", "02 · HOTEL ROOM", "02 · ห้องพัก"],
   ["#budget-recommendations article:nth-child(3) > span", "03 · ATTRACTIONS & ACTIVITIES", "03 · สถานที่และกิจกรรม"],
@@ -391,25 +386,23 @@ const plannerStaticCopy = [
   ["#room-view option[value='landscape']", "Landscape view · +10%", "วิวทิวทัศน์ · +10%"],
   ["#room-view option[value='mountain']", "Mountain view · +15%", "วิวภูเขา · +15%"],
   ["#room-view option[value='sea']", "Sea view · +25%", "วิวทะเล · +25%"],
-  ["label:has(#bed-type) > span", "Bed type · no price change", "ประเภทเตียง · ราคาไม่เปลี่ยน"],
+  ["label:has(#bed-type) > span", "Bed type", "ประเภทเตียง"],
   ["#bed-type option[value='single']", "Single bed", "เตียงเดี่ยว"],
   ["#bed-type option[value='twin']", "Twin beds", "เตียงคู่แยก"],
   ["#bed-type option[value='king']", "King-size bed", "เตียงคิงไซส์"],
   ["label:has(#bed-type) > small", "Bed choice does not change the room price.", "การเลือกเตียงไม่เปลี่ยนราคาห้อง"],
   ["label:has(#room-count) > span", "Number of rooms", "จำนวนห้อง"],
-  ["label:has(#transport-choice) > span", "Getting around", "การเดินทางในพื้นที่"],
+  ["label:has(#transport-choice) > span", "Transport type", "ประเภทการเดินทาง"],
   ["#transport-choice option[value='none']", "No Twar Mal transportation · ฿0", "ไม่ใช้รถของ Twar Mal · ฿0"],
   ["#transport-choice option[value='moto']", "Motorcycle rental · model-based", "เช่ามอเตอร์ไซค์ · ราคาตามรุ่น"],
   ["label:has(#vehicle-type) > span", "Vehicle type", "ประเภทรถ"],
   ["label:has(#vehicle-model) > span", "Brand, model & year", "ยี่ห้อ รุ่น และปี"],
-  [".meal-planner > legend", "Meal planner · restaurant bills are not added", "วางแผนมื้ออาหาร · ไม่รวมค่าอาหารจากร้าน"],
-  [".meal-planner > p", "Set a meal budget for the whole trip, then plan breakfast, lunch, or dinner for any day. Customers pay restaurants directly. You can still reserve part of a modest meal budget for one fine-dining experience.", "กำหนดงบอาหารทั้งทริป แล้ววางแผนอาหารเช้า กลางวัน หรือเย็นในแต่ละวัน ลูกค้าชำระกับร้านโดยตรง และสามารถกันงบสำหรับมื้อไฟน์ไดนิ่งหนึ่งมื้อได้"],
   ["label[for='meal-budget-min'] > span", "Meal budget minimum · THB", "งบอาหารขั้นต่ำ · บาท"],
   ["label[for='meal-budget-min'] > small", "Total restaurant allowance for the whole trip.", "งบค่าอาหารรวมตลอดทริป"],
   ["label[for='meal-budget-max'] > span", "Meal budget maximum · THB", "งบอาหารสูงสุด · บาท"],
-  ["label[for='meal-budget-max'] > small", "This remains outside the website card payment.", "ยอดนี้ไม่รวมในการชำระผ่านเว็บไซต์"],
+  ["label[for='meal-budget-max'] > small", "Paid directly to restaurants.", "ชำระกับร้านอาหารโดยตรง"],
   [".fine-dining-toggle strong", "Keep room for one fine-dining meal", "กันงบสำหรับไฟน์ไดนิ่งหนึ่งมื้อ"],
-  [".fine-dining-toggle small", "Assign it to breakfast, lunch, or dinner below. The planner protects a sensible allowance for that one special meal.", "กำหนดเป็นมื้อเช้า กลางวัน หรือเย็นด้านล่าง ระบบจะกันงบที่เหมาะสมสำหรับมื้อพิเศษนี้"],
+  [".fine-dining-toggle small", "Allow at least ฿1,400 per traveler if setting a meal budget.", "หากตั้งงบอาหาร กรุณาเผื่องบอย่างน้อย 1,400 บาทต่อคน"],
   ["label:has(#meal-day) > span", "Day", "วัน"],
   ["label:has(#meal-type) > span", "Meal", "มื้ออาหาร"],
   ["#meal-type option[value='Breakfast']", "Breakfast", "อาหารเช้า"],
@@ -423,18 +416,15 @@ const plannerStaticCopy = [
   ["#meal-preference option[value='High-end restaurant']", "High-end restaurant", "ร้านอาหารระดับสูง"],
   ["#meal-preference option[value='Surprise me']", "Surprise me", "ให้เราเลือกให้"],
   ["label:has(#restaurant-name) > span", "Restaurant", "ร้านอาหาร"],
-  ["#add-meal", "Add this meal <span>＋</span>", "เพิ่มมื้อนี้ <span>＋</span>", "html"],
-  [".itinerary-heading legend", "Day-by-day itinerary", "แผนเที่ยวรายวัน"],
-  [".itinerary-heading p", "Start with suggestions for your destination, travel style, ages, accessibility needs, meals, and must-see places. Every time slot remains editable.", "เริ่มจากคำแนะนำตามจุดหมาย สไตล์ อายุ ความต้องการด้านการเข้าถึง มื้ออาหาร และสถานที่ที่ต้องไป ทุกช่วงเวลายังแก้ไขได้"],
-  ["#regenerate-itinerary", "Regenerate suggestions", "สร้างคำแนะนำใหม่"],
-  [".itinerary-note", "Suggested stops are not reservations. Exact opening hours, tickets, travel times, accessibility, and availability are confirmed in the final quotation.", "สถานที่ที่แนะนำยังไม่ใช่การจอง เวลาเปิด บัตรเข้าชม เวลาเดินทาง การเข้าถึง และห้องว่างจะยืนยันในใบเสนอราคาสุดท้าย"],
-  ["label:has(#special-request) > span", "Anything you want to add or change?", "ต้องการเพิ่มหรือเปลี่ยนอะไรไหม?"],
-  [".estimate-status", "Estimate only · final written quote before any real payment", "เป็นเพียงประมาณการ · ต้องมีใบเสนอราคาสุดท้ายก่อนชำระเงินจริง"],
-  ["#review-trip-button", "Review & confirm <span>→</span>", "ตรวจสอบและยืนยัน <span>→</span>", "html"],
-  [".estimate-disclaimer", "Hotel estimates are added to this total and confirmed for your dates before payment. Restaurant bills are never included. Seasonal rates, availability, taxes, fuel, parking, ferries, overtime, and deposits may change the final confirmed quote.", "รวมราคาโรงแรมโดยประมาณในยอดนี้และจะยืนยันตามวันที่ก่อนชำระ ไม่รวมค่าอาหารจากร้าน ราคาตามฤดูกาล ห้องว่าง ภาษี เชื้อเพลิง ที่จอดรถ เรือเฟอร์รี ล่วงเวลา และเงินมัดจำอาจทำให้ใบเสนอราคาสุดท้ายเปลี่ยนแปลง"],
+  ["#add-meal", "+ Add meal", "+ เพิ่มมื้ออาหาร"],
+  [".itinerary-note", "Suggested stops are editable. Confirm hours, travel times and availability before your trip.", "คุณสามารถแก้ไขสถานที่แนะนำได้ ตรวจสอบเวลาเปิด การเดินทางและที่ว่างก่อนเที่ยว"],
+  ["label:has(#special-request) > span", "Other requests · optional", "คำขออื่น ๆ · ไม่บังคับ"],
   [".review-card .eyebrow", "YOUR JOURNEY", "การเดินทางของคุณ"],
   [".review-total span", "Estimated website payment", "ยอดชำระผ่านเว็บไซต์โดยประมาณ"],
   [".review-confirmation-note", "Not a confirmed booking · availability and the final written quotation must be accepted first.", "ยังไม่ใช่การจองที่ยืนยันแล้ว · ต้องยืนยันห้องว่างและยอมรับใบเสนอราคาสุดท้ายก่อน"],
+  [".booking-request h4", "My bookings", "การจองของฉัน"],
+  [".booking-request p", "Save a pending request to your account for testing. No reservation, notification or payment will be made.", "บันทึกคำขอจองทดสอบในบัญชีของคุณ ไม่มีการจองจริง การแจ้งเตือน หรือการชำระเงิน"],
+  ["#save-request", "Save test booking request", "บันทึกคำขอจองทดสอบ"],
   [".secure-row strong", "Card payment", "ชำระด้วยบัตร"],
   [".secure-row small", "Prototype checkout · no charge will be made", "ระบบชำระเงินต้นแบบ · ไม่มีการเรียกเก็บเงินจริง"],
   [".checkout-card .demo-warning", "<strong>Demonstration only.</strong> Never enter a real card number. Use the safe test details below.", "<strong>สำหรับสาธิตเท่านั้น</strong> ห้ามใส่เลขบัตรจริง โปรดใช้ข้อมูลทดสอบที่ปลอดภัยด้านล่าง", "html"],
@@ -464,7 +454,7 @@ function applyPlannerStaticLanguage() {
   plannerPlaceholderCopy.forEach(([selector, english, thai]) => qsa(selector).forEach((element) => {
     element.placeholder = l(english, thai);
   }));
-  qs("[data-close-modal]").setAttribute("aria-label", l("Close planner", "ปิดหน้าวางแผน"));
+  qs(".modal-close[data-close-modal]").setAttribute("aria-label", l("Close planner", "ปิดหน้าวางแผน"));
 }
 
 function travelerComposition() {
@@ -485,11 +475,12 @@ function syncTravelerComposition(showNotice = false) {
       : `${composition.adults} adult${composition.adults === 1 ? "" : "s"} · ${composition.children} child${composition.children === 1 ? "" : "ren"} · ${composition.seniors} senior${composition.seniors === 1 ? "" : "s"} · ${composition.total} total`;
   [adultInput, childInput, seniorInput].forEach((input) => {
     input.setCustomValidity(composition.invalid ? l("The traveler total cannot exceed 12.", "จำนวนผู้เดินทางรวมต้องไม่เกิน 12 คน") : "");
-    input.toggleAttribute("aria-invalid", composition.invalid);
+    input.setAttribute("aria-invalid", String(composition.invalid));
   });
   const status = qs("#traveler-status");
   status.textContent = message;
   status.classList.toggle("invalid", composition.invalid);
+  tripEditor.updateCounters(composition);
   if (showNotice && composition.invalid) showToast(message);
   return composition;
 }
@@ -551,9 +542,11 @@ function renderItineraryPlans() {
   const list = qs("#itinerary-list");
   if (!list) return;
   list.innerHTML = "";
+  tripEditor.renderDays();
   itineraryPlans.forEach((item) => {
     const card = document.createElement("article");
     card.className = "itinerary-day";
+    card.hidden = item.day !== tripEditor.day;
     const head = document.createElement("div");
     head.className = "itinerary-day-head";
     const title = document.createElement("strong");
@@ -568,8 +561,9 @@ function renderItineraryPlans() {
       label.className = "field";
       const span = document.createElement("span");
       span.textContent = labelText;
-      const input = document.createElement("input");
-      input.type = "text";
+      const input = document.createElement("textarea");
+      input.rows = 1;
+      input.maxLength = 1000;
       input.value = item[slot];
       input.dataset.itineraryDay = String(item.day);
       input.dataset.itinerarySlot = slot;
@@ -583,6 +577,7 @@ function renderItineraryPlans() {
     meals.textContent = dayMeals.length
       ? `${l("Meals", "มื้ออาหาร")}: ${dayMeals.map((meal) => `${localizedMealName(meal.meal)} · ${meal.restaurant}`).join(" | ")}`
       : l("Meals: flexible · restaurant costs remain outside the website payment", "มื้ออาหาร: ยืดหยุ่น · ค่าอาหารไม่รวมในการชำระบนเว็บไซต์");
+    meals.hidden = !dayMeals.length;
     card.append(head, slots, meals);
     list.append(card);
   });
@@ -712,9 +707,6 @@ function syncHotels(preserveSelection = false) {
   own.textContent = l("I’ll book my own hotel · ฿0", "ฉันจะจองโรงแรมเอง · ฿0");
   hotelSelect.append(own);
   if (previous && qsa("option", hotelSelect).some((option) => option.value === previous)) hotelSelect.value = previous;
-  qs("#hotel-range-note").textContent = currentLanguage === "th"
-    ? `${destinationSelect.value} · ช่วงราคา${localizedTierLabel(tier)} ${profile.range} ต่อห้อง/คืน ตัวอย่างเป็นราคาประมาณการเพื่อวางแผน วันที่จริงจะยืนยันก่อนชำระเงิน`
-    : `${destinationSelect.value} · ${pricing.tiers[tier].label} range ${profile.range} per room/night. Examples are researched planning estimates; live dates are confirmed before payment.`;
   syncHotelFields();
   syncRoomRequirement();
 }
@@ -723,7 +715,11 @@ function syncHotelFields() {
   const hotelBookedSeparately = hotelSelect.value === "own";
   [roomCategorySelect, roomViewSelect, bedTypeSelect, roomCountInput].forEach((input) => {
     input.disabled = hotelBookedSeparately;
+    input.closest("label").hidden = hotelBookedSeparately;
   });
+  const range = hotelProfiles[hotelCatalog[destinationSelect.value].profile][selectedTier()].range;
+  qs("#hotel-range-note").textContent = l("Estimated range ", "ช่วงราคาประมาณ ") + range +
+    l(" per room per night. Availability is confirmed separately.", " ต่อห้องต่อคืน ต้องตรวจสอบห้องว่างอีกครั้ง");
   if (hotelBookedSeparately) qs("#hotel-range-note").textContent = l("Hotel booked separately — no room charge is added to the Twar Mal estimate.", "จองโรงแรมแยกเอง — ไม่เพิ่มค่าห้องในประมาณการของ Twar Mal");
 }
 
@@ -804,6 +800,7 @@ function syncTransportFields(showNotice = false) {
   const hasVehicle = transportSelect.value !== "none";
   qsa(".vehicle-detail-field").forEach((field) => { field.hidden = !hasVehicle; });
   qs(".vehicle-count-field").hidden = !hasVehicle;
+  vehicleCountInput.disabled = !hasVehicle;
   if (!hasVehicle) {
     qs("#transport-policy").textContent = isKohLarn ? l("Koh Larn: only motorcycle rental is available.", "เกาะล้าน: มีเฉพาะมอเตอร์ไซค์ให้เช่า") : l("Choose a vehicle type and model to see its daily rate.", "เลือกประเภทรถและรุ่นเพื่อดูราคาต่อวัน");
     syncVehicleRequirement();
@@ -893,7 +890,7 @@ function renderMealPlans() {
   if (!mealPlans.length) {
     const empty = document.createElement("span");
     empty.className = "meal-empty";
-    empty.textContent = l("No meals planned yet. Restaurant costs stay outside this total.", "ยังไม่ได้วางแผนมื้ออาหาร ค่าอาหารไม่รวมในยอดนี้");
+    empty.textContent = l("No meals planned yet.", "ยังไม่ได้วางแผนมื้ออาหาร");
     list.append(empty);
     renderItineraryPlans();
     return;
@@ -1216,7 +1213,7 @@ function applyBudgetSuggestion() {
   hotelSelect.value = `${recommendation.profile.tier}-${recommendation.hotelIndex}`;
   roomCategorySelect.value = recommendation.roomCategory;
   roomViewSelect.value = recommendation.roomView;
-  roomCountAutomatic = true;
+  roomCountInput.value = String(recommendation.rooms);
   syncRoomRequirement();
   transportSelect.value = recommendation.transport.mode;
   syncTransportFields();
@@ -1264,15 +1261,8 @@ function calculateEstimate() {
   const recommendedMealAllowance = Math.min(meals.maximum, Math.max(meals.minimum, meals.suggested));
   const mealAllowance = appliedMealAllowance === null ? recommendedMealAllowance : appliedMealAllowance;
   const total = websiteTotal + mealAllowance;
-  qs("#estimate-label").textContent = meals.hasBudget ? l("Estimated total trip spend", "ค่าใช้จ่ายทริปรวมโดยประมาณ") : l("Website estimate · meals excluded", "ประมาณการเว็บไซต์ · ไม่รวมอาหาร");
+  qs("#estimate-label").textContent = meals.hasBudget ? l("Includes meals paid at the venue", "รวมค่าอาหารที่ชำระกับร้าน") : l("Website estimate · meals excluded", "ประมาณการเว็บไซต์ · ไม่รวมอาหาร");
   qs("#estimate-total").textContent = formatTHB(total);
-  const roomNote = hotelSelect.value === "own" ? l("hotel not included", "ไม่รวมโรงแรม") : currentLanguage === "th" ? `${rooms} ห้อง` : `${rooms} room${rooms > 1 ? "s" : ""}`;
-  const nightNote = nights ? currentLanguage === "th" ? `พักโรงแรม ${nights} คืน` : `${nights} hotel night${nights > 1 ? "s" : ""}` : l("hotel booked separately", "จองโรงแรมแยกเอง");
-  qs("#estimate-note").textContent = currentLanguage === "th" ? `สำหรับ ${travelers} คน · ${days} วัน · ${roomNote} · ${nightNote}` : `for ${travelers} guest${travelers > 1 ? "s" : ""} · ${days} day${days > 1 ? "s" : ""} · ${roomNote} · ${nightNote}`;
-  qs("#estimate-breakdown").textContent = meals.hasBudget
-    ? currentLanguage === "th" ? `แพ็กเกจ ${formatTHB(planSubtotal)} (กิจกรรม ${formatTHB(activitySubtotal)}) + โรงแรม ${formatTHB(hotelSubtotal)} + การเดินทาง ${formatTHB(transportSubtotal)} + งบอาหารชำระตรง ${formatTHB(mealAllowance)} · บัตร ${formatTHB(websiteTotal)}` : `Package ${formatTHB(planSubtotal)} (activities ${formatTHB(activitySubtotal)}) + hotel ${formatTHB(hotelSubtotal)} + transport ${formatTHB(transportSubtotal)} + meal budget ${formatTHB(mealAllowance)} paid direct · card ${formatTHB(websiteTotal)}`
-    : currentLanguage === "th" ? `แพ็กเกจ ${formatTHB(planSubtotal)} (กิจกรรม ${formatTHB(activitySubtotal)}) + โรงแรม ${formatTHB(hotelSubtotal)} + การเดินทาง ${formatTHB(transportSubtotal)} · ไม่รวมอาหาร · บัตร ${formatTHB(websiteTotal)}` : `Package ${formatTHB(planSubtotal)} (activities ${formatTHB(activitySubtotal)}) + hotel ${formatTHB(hotelSubtotal)} + transport ${formatTHB(transportSubtotal)} · meals excluded · card ${formatTHB(websiteTotal)}`;
-
   const tierChanged = refreshBudgetSuggestions();
   if (tierChanged && !budgetTierRecalculation) {
     budgetTierRecalculation = true;
@@ -1287,7 +1277,7 @@ function calculateEstimate() {
   const overBudget = tripRange.hasMinimum && tripRange.hasMaximum && !tripRange.invalid && total > allowedMaximum;
   const belowRange = tripRange.hasMinimum && tripRange.hasMaximum && !tripRange.invalid && total < tripRange.minimum;
   const reviewButton = qs("#review-trip-button");
-  reviewButton.disabled = composition.invalid || overBudget || tripRange.invalid || meals.invalid || !mealBudgetMinInput.validity.valid || !mealBudgetMaxInput.validity.valid;
+  reviewButton.disabled = composition.invalid || meals.hasMinimum !== meals.hasMaximum || overBudget || tripRange.invalid || meals.invalid || !mealBudgetMinInput.validity.valid || !mealBudgetMaxInput.validity.valid;
   const alert = qs("#estimate-budget-alert");
   if (overBudget) {
     alert.textContent = currentLanguage === "th" ? `ตัวเลือกนี้สูงกว่างบสูงสุด ${formatTHB(total - tripRange.maximum)} ใช้คำแนะนำที่เหมาะที่สุดหรือเลือกตัวเลือกที่ถูกลงก่อนดำเนินการต่อ` : `This selection is ${formatTHB(total - tripRange.maximum)} above your maximum. Use Best Fit or choose lower-cost options before continuing.`;
@@ -1298,36 +1288,76 @@ function calculateEstimate() {
   } else {
     alert.textContent = "";
   }
-  return { days, nights, travelers, rooms, tier, vehicle, vehicleCount, planSubtotal, serviceSubtotal, activitySubtotal, hotelSubtotal, transportSubtotal, mealAllowance, hasMealBudget: meals.hasBudget, websiteTotal, total };
+  const estimate = { days, nights, travelers, rooms, tier, vehicle, vehicleCount, planSubtotal, serviceSubtotal, activitySubtotal, hotelSubtotal, transportSubtotal, mealAllowance, hasMealBudget: meals.hasBudget, websiteTotal, total };
+  tripEditor.updateEstimate(estimate, tripRange);
+  return estimate;
+}
+
+function resetPlanner() {
+  editingTripId = null;
+  plannerForm.reset();
+  destinationSelect.value = "Bangkok";
+  qs("#start-date").value = localDateInputValue(suggestedStart);
+  mealPlans = [];
+  itineraryPlans = [];
+  itineraryCustomized = false;
+  roomCountAutomatic = true;
+  vehicleCountAutomatic = true;
+  clearAppliedBestFit();
+  qs("#review-lines").replaceChildren();
+  qs("#review-title").textContent = "";
+  qs("#review-total").textContent = "";
+  syncHotels();
+  syncTransportFields();
+  syncTravelerComposition();
+  syncMealDayOptions();
+  syncItineraryDays(true);
+  calculateEstimate();
+}
+
+function syncDurationField() {
+  qs(".custom-days-field").hidden = durationSelect.value !== "custom";
+  qs("#custom-days").disabled = durationSelect.value !== "custom";
 }
 
 function openPlanner(options = {}) {
-  if (!plannerModal.classList.contains("open")) plannerReturnFocus = document.activeElement;
-  if (options.destination && destinations.includes(options.destination)) destinationSelect.value = options.destination;
+  if (!plannerModal.classList.contains("open")) plannerReturnFocus = options.opener || document.activeElement;
+  // Opening from the home page should never overwrite an existing saved trip.
+  if (options.fresh || editingTripId || options.trip) resetPlanner();
+  if (options.trip) {
+    restoreTrip(options.trip.plan);
+    editingTripId = options.trip.id;
+  }
+  const changedDestination = options.destination && destinations.includes(options.destination)
+    && options.destination !== destinationSelect.value;
+  const changedStyle = options.style && options.style !== qs("#planner-style").value;
+  if (changedDestination) {
+    destinationSelect.value = options.destination;
+    mealPlans = [];
+  }
   if (options.duration) durationSelect.value = String(options.duration);
   if (options.style) qs("#planner-style").value = options.style;
   if (options.tier) chooseTier(options.tier);
   if (options.transport === "Self-drive rental") transportSelect.value = "car";
-  syncHotels();
+  if (changedDestination || options.duration || options.tier || options.transport) clearAppliedBestFit();
+  syncDurationField();
+  syncHotels(!changedDestination);
   syncTransportFields();
   syncMealDayOptions();
   syncTravelerComposition();
-  syncItineraryDays(!itineraryPlans.length);
-  qs(".custom-days-field").hidden = durationSelect.value !== "custom";
+  syncItineraryDays(changedDestination || (changedStyle && !itineraryCustomized) || !itineraryPlans.length);
+  planDestination = destinationSelect.value;
+  planDuration = durationSelect.value;
   plannerForm.hidden = false;
   bookingReview.hidden = true;
-  qsa(".step-indicator span").forEach((el, index) => el.classList.toggle("active", index === 0));
+  tripEditor.open(options.transport ? "stay" : options.tier ? "budget" : "basics");
   calculateEstimate();
   plannerModal.classList.add("open");
   plannerModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
-  requestAnimationFrame(() => {
-    if (options.duration) durationSelect.value = String(options.duration);
-    syncMealDayOptions();
-    syncItineraryDays();
-    calculateEstimate();
-  });
-  setTimeout(() => destinationSelect.focus(), 100);
+  qs(".planner-modal").scrollTop = 0;
+  plannerModal.dispatchEvent(new Event("planneropen"));
+  qs(".plan-steps [aria-current]").focus({ preventScroll: true });
 }
 
 function closeModal(modal) {
@@ -1340,9 +1370,11 @@ function closeModal(modal) {
     });
   }
   if (modal === accountModal) qsa('input[type="password"]', accountModal).forEach((input) => { input.value = ""; });
+  if (modal === accountModal) plannerModal.inert = false;
+  modal.dispatchEvent(new Event("modalclosed"));
   if (!qsa(".modal-shell.open").length) document.body.classList.remove("modal-open");
   const returnFocus = modal === plannerModal ? plannerReturnFocus : accountReturnFocus;
-  if (returnFocus?.isConnected) setTimeout(() => returnFocus.focus(), 0);
+  if (returnFocus?.isConnected) returnFocus.focus();
 }
 
 function showToast(message) {
@@ -1401,13 +1433,38 @@ qs(".all-destinations-toggle").addEventListener("click", (event) => {
   event.currentTarget.lastElementChild.textContent = list.hidden ? "＋" : "−";
 });
 
-[durationSelect, qs("#custom-days")].forEach((input) => input.addEventListener("input", () => {
+function changeTripLength() {
+  if (durationSelect.value === "custom" && planDuration !== "custom" && itineraryPlans.length > durationDays()) {
+    qs("#custom-days").value = itineraryPlans.length;
+  }
+  const days = durationDays();
+  const removesMeals = mealPlans.some(meal => meal.day > days);
+  const removesEdits = itineraryCustomized && itineraryPlans.slice(days).some(item => {
+    const suggested = suggestedItineraryDay(item.day);
+    return ["morning", "afternoon", "evening"].some(slot => item[slot] !== suggested[slot]);
+  });
+  if ((removesEdits || removesMeals) && !confirm(l(
+    "Shortening this trip will remove planned stops or meals after day " + days + ". Continue?",
+    "การลดจำนวนวันจะลบสถานที่หรือมื้ออาหารหลังวันที่ " + days + " ต้องการดำเนินการต่อหรือไม่"
+  ))) {
+    durationSelect.value = planDuration;
+    qs("#custom-days").value = itineraryPlans.length;
+    syncDurationField();
+    return;
+  }
+  planDuration = durationSelect.value;
   clearAppliedBestFit();
-  qs(".custom-days-field").hidden = durationSelect.value !== "custom";
+  syncDurationField();
   syncMealDayOptions();
   syncItineraryDays();
   calculateEstimate();
-}));
+}
+
+durationSelect.addEventListener("change", changeTripLength);
+// Wait for the complete number before discarding any days. Typing 24 starts with 2.
+qs("#custom-days").addEventListener("change", event => {
+  if (event.target.validity.valid) changeTripLength();
+});
 
 [adultInput, childInput, seniorInput].forEach((input) => input.addEventListener("input", () => {
   clearAppliedBestFit();
@@ -1472,6 +1529,14 @@ vehicleModelSelect.addEventListener("input", () => {
 });
 
 destinationSelect.addEventListener("change", () => {
+  if ((itineraryCustomized || mealPlans.length) && !confirm(l(
+    "Changing destination will replace the itinerary and clear your meals. Continue?",
+    "การเปลี่ยนจุดหมายจะแทนที่แผนเที่ยวและล้างมื้ออาหาร ต้องการดำเนินการต่อหรือไม่"
+  ))) {
+    destinationSelect.value = planDestination;
+    return;
+  }
+  planDestination = destinationSelect.value;
   clearAppliedBestFit();
   if (mealPlans.length) showToast(l("Meal plans cleared because the destination changed.", "ล้างแผนมื้ออาหารแล้วเนื่องจากเปลี่ยนจุดหมาย"));
   mealPlans = [];
@@ -1501,6 +1566,7 @@ qs("#must-see").addEventListener("input", () => {
 });
 
 qs("#regenerate-itinerary").addEventListener("click", () => {
+  if (itineraryCustomized && !confirm(l("Replace edits on all days with suggested stops?", "แทนที่รายการที่แก้ไขทุกวันด้วยสถานที่แนะนำหรือไม่"))) return;
   syncItineraryDays(true);
   showToast(l("Itinerary suggestions regenerated. Every time slot is still editable.", "สร้างคำแนะนำแผนเที่ยวใหม่แล้ว ทุกช่วงเวลายังแก้ไขได้"));
 });
@@ -1561,11 +1627,8 @@ qs("#meal-plan-list").addEventListener("click", (event) => {
 plannerForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const composition = syncTravelerComposition();
-  if (composition.invalid) {
-    adultInput.reportValidity();
-    return;
-  }
   const estimate = calculateEstimate();
+  if (!tripEditor.checkPlan()) return;
   const tripBudgetMinimum = Number(tripBudgetMinInput.value || 0);
   const tripBudgetMaximum = Number(tripBudgetMaxInput.value || 0);
   const roomCategory = roomCategorySelect.options[roomCategorySelect.selectedIndex].text;
@@ -1625,15 +1688,23 @@ plannerForm.addEventListener("submit", (event) => {
   }
   if (!mealPlans.length) rows.push([l("Meals", "มื้ออาหาร"), l("Not planned · restaurant bills excluded", "ยังไม่วางแผน · ไม่รวมค่าอาหารจากร้าน")]);
   mealPlans.forEach((meal) => rows.push([`${currentLanguage === "th" ? "วันที่" : "Day"} ${meal.day} · ${localizedMealName(meal.meal)}`, `${meal.restaurant} · ${localizedMealPreference(meal.preference)} · ${l("pay directly", "ชำระโดยตรง")}`]));
-  itineraryPlans.forEach((day) => rows.push([currentLanguage === "th" ? `แผนวันที่ ${day.day}` : `Day ${day.day} itinerary`, `${day.morning} · ${day.afternoon} · ${day.evening}`]));
+  itineraryPlans.forEach((day) => {
+    const heading = l("Day ", "วันที่ ") + day.day + " · " + tripEditor.dayDate(day.day);
+    rows.push([heading, [
+      l("Morning", "ช่วงเช้า") + " · " + (day.morning || "—"),
+      l("Afternoon", "ช่วงบ่าย") + " · " + (day.afternoon || "—"),
+      l("Evening", "ช่วงเย็น") + " · " + (day.evening || "—")
+    ].join("\n"), "review-day"]);
+  });
   rows.push([l("Quote status", "สถานะราคา"), l("Planning estimate only · availability and final written quotation must be confirmed before real payment", "เป็นเพียงประมาณการเพื่อวางแผน · ต้องยืนยันห้องว่างและใบเสนอราคาสุดท้ายก่อนชำระเงินจริง")]);
   const specialRequest = qs("#special-request").value.trim();
   if (specialRequest) rows.push([l("Special requests", "คำขอพิเศษ"), specialRequest]);
   qs("#review-title").textContent = currentLanguage === "th" ? `${estimate.days} วันใน ${destinationSelect.value}` : `${estimate.days} day${estimate.days > 1 ? "s" : ""} in ${destinationSelect.value}`;
   const reviewLines = qs("#review-lines");
   reviewLines.innerHTML = "";
-  rows.forEach(([key, value]) => {
+  rows.forEach(([key, value, className]) => {
     const row = document.createElement("div");
+    if (className) row.className = className;
     const label = document.createElement("span");
     const detail = document.createElement("strong");
     label.textContent = key;
@@ -1644,14 +1715,14 @@ plannerForm.addEventListener("submit", (event) => {
   qs("#review-total").textContent = formatTHB(estimate.websiteTotal);
   plannerForm.hidden = true;
   bookingReview.hidden = false;
-  qsa(".step-indicator span").forEach((el, index) => el.classList.toggle("active", index === 1));
-  qs(".planner-modal").scrollTop = 0;
+  bookingReview.scrollTop = 0;
+  qs(".back-to-plan").focus({ preventScroll: true });
 });
 
 qs(".back-to-plan").addEventListener("click", () => {
   plannerForm.hidden = false;
   bookingReview.hidden = true;
-  qsa(".step-indicator span").forEach((el, index) => el.classList.toggle("active", index === 0));
+  tripEditor.show("itinerary");
 });
 
 qsa(".checkout-card input").forEach((input) => input.addEventListener("input", () => input.setCustomValidity("")));
@@ -1720,17 +1791,20 @@ qs("#fill-test-card").addEventListener("click", () => {
   showToast(l("Safe test card filled. No real payment details are used.", "กรอกบัตรทดสอบที่ปลอดภัยแล้ว ไม่มีการใช้ข้อมูลชำระเงินจริง"));
 });
 
-qsa(".account-trigger").forEach((button) => button.addEventListener("click", () => {
-  accountReturnFocus = document.activeElement;
+function openAccount(opener = document.activeElement) {
+  accountReturnFocus = opener;
+  if (plannerModal.classList.contains("open")) plannerModal.inert = true;
   accountModal.classList.add("open");
   accountModal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
-  setTimeout(() => {
-    const authenticatedPanel = qs("[data-authenticated-panel]:not([hidden])", accountModal);
-    const focusTarget = authenticatedPanel ? qs("[data-auth-logout]", authenticatedPanel) : qs("[data-account-tab].active", accountModal);
-    focusTarget?.focus();
-  }, 100);
-}));
+  qs(".account-modal").scrollTop = 0;
+  accountModal.dispatchEvent(new Event("accountopen"));
+  const authenticated = qs("[data-authenticated-panel]:not([hidden])", accountModal);
+  const focusTarget = authenticated ? qs('[data-view][aria-pressed="true"]') : qs("[data-account-tab].active", accountModal);
+  focusTarget?.focus({ preventScroll: true });
+}
+
+qsa(".account-trigger").forEach((button) => button.addEventListener("click", () => openAccount(button)));
 
 qsa("[data-account-tab]").forEach((button) => button.addEventListener("click", () => {
   qsa("[data-account-tab]").forEach((item) => item.classList.remove("active"));
@@ -1755,6 +1829,7 @@ function applyCurrentLanguage() {
   else renderItineraryPlans();
   calculateEstimate();
   if (!bookingReview.hidden) plannerForm.requestSubmit();
+  document.dispatchEvent(new Event("languagechange"));
 }
 
 qsa(".lang-toggle").forEach((button) => button.addEventListener("click", () => {
@@ -1774,11 +1849,17 @@ qsa("#nav-links a").forEach((link) => link.addEventListener("click", () => {
 
 window.addEventListener("scroll", () => qs(".site-header").classList.toggle("scrolled", window.scrollY > 70), { passive: true });
 document.addEventListener("keydown", (event) => {
-  const activeModal = qs(".modal-shell.open");
-  if (event.key === "Escape") qsa(".modal-shell.open").forEach(closeModal);
+  if (qs("#explore").open) return;
+  const activeModal = qsa(".modal-shell.open").at(-1);
+  if (event.key === "Escape" && activeModal === plannerModal && plannerForm.classList.contains("show-preview")) {
+    qs("#show-estimate").click();
+    qs("#show-estimate").focus();
+    return;
+  }
+  if (event.key === "Escape" && activeModal) closeModal(activeModal);
   if (event.key === "Tab" && activeModal) {
-    const focusable = qsa('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', activeModal)
-      .filter((element) => !element.closest("[hidden]"));
+    const focusable = qsa('summary, button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', activeModal)
+      .filter((element) => !element.closest("[inert]") && element.getClientRects().length);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -1793,6 +1874,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 qsa(".filter-tabs button").forEach((button) => button.setAttribute("aria-pressed", String(button.classList.contains("active"))));
+tripEditor.init();
 applyPlannerStaticLanguage();
 syncTravelerComposition();
 syncHotels();

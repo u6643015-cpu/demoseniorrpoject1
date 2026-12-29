@@ -88,8 +88,8 @@ function formatDate(value, options = {}) {
 }
 
 function addDays(value, days) {
-  const date = new Date(`${value}T00:00:00`);
-  date.setDate(date.getDate() + Math.max(0, Number(days) - 1));
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + Math.max(0, Number(days) - 1));
   return date.toISOString().slice(0, 10);
 }
 
@@ -143,7 +143,7 @@ function activateSection(section) {
   qs("#page-eyebrow").textContent = eyebrow;
   qs("#page-heading").textContent = heading;
   closeSidebar();
-  if (section === "bookings") qs("#booking-search").focus({ preventScroll: true });
+  if (section === "bookings" && document.activeElement !== qs("#global-search")) qs("#booking-search").focus({ preventScroll: true });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -376,6 +376,7 @@ function createBooking(event) {
     transport: "To be selected",
     note: qs("#new-note").value.trim() || "Created in the frontend-only admin demonstration."
   };
+  clearBookingFilters();
   state.bookings.unshift(booking);
   saveState();
   renderAll();
@@ -424,7 +425,13 @@ qs("#overview-period").addEventListener("input", () => { renderMetrics(); render
 qsa("[data-dismiss-notice]").forEach((button) => button.addEventListener("click", () => { state.preferences.noticeDismissed = true; saveState(); renderPreferences(); }));
 
 [qs("#booking-search"), qs("#booking-status-filter"), qs("#booking-destination-filter")].forEach((input) => input.addEventListener("input", renderBookings));
-qs("#clear-booking-filters").addEventListener("click", () => { qs("#booking-search").value = ""; qs("#booking-status-filter").value = "all"; qs("#booking-destination-filter").value = "all"; renderBookings(); });
+function clearBookingFilters() {
+  qs("#global-search").value = "";
+  qs("#booking-search").value = "";
+  qs("#booking-status-filter").value = "all";
+  qs("#booking-destination-filter").value = "all";
+}
+qs("#clear-booking-filters").addEventListener("click", () => { clearBookingFilters(); renderBookings(); });
 qs("#export-bookings").addEventListener("click", exportBookings);
 
 qs("#global-search").addEventListener("input", (event) => {

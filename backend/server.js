@@ -5,6 +5,7 @@ const express = require("express");
 const jwt = require("jsonwebtoken");
 const { MongoClient, ObjectId } = require("mongodb");
 const path = require("node:path");
+const { tripRouter } = require("./trips");
 
 dotenv.config({ path: path.join(__dirname, ".env") });
 
@@ -42,6 +43,7 @@ function resolveDatabaseName(uri, configuredName) {
   const databaseName = (configuredName || decodeURIComponent(uriDatabaseName)).trim();
   if (!databaseName) {
     throw new Error("Set MONGODB_DB in backend/.env to the Atlas database for Twar Mal accounts.");
+    throw new Error("Set MONGODB_DB in backend/.env to the Atlas database containing users.");
   }
   if (databaseName.includes("/") || databaseName.includes("\\") || databaseName.includes("\0")) {
     throw new Error("MONGODB_DB must be a database name, not a path.");
@@ -76,14 +78,14 @@ app.use(cors({
     callback(null, origin && allowedOrigins.has(origin) ? origin : false);
   },
   credentials: true,
-  methods: ["GET", "POST", "OPTIONS"],
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type"]
 }));
-app.use(express.json({ limit: "10kb" }));
-app.use("/api/auth", (request, response, next) => {
+app.use("/api", (request, response, next) => {
   response.set("Cache-Control", "no-store");
   next();
 });
+app.use("/api/auth", express.json({ limit: "10kb" }));
 
 function readSessionCookie(request) {
   const cookie = request.headers.cookie?.split(";").map((part) => part.trim())
@@ -178,6 +180,9 @@ async function requireSession(request, response, next) {
 
 app.get("/health", (request, response) => response.json({ status: "ok" }));
 
+app.use("/api/trips", requireAllowedOrigin, requireSession, express.json({ limit: "512kb" }),
+  tripRouter(() => database.collection("trips")));
+
 app.post("/api/auth/signup", requireAllowedOrigin, limitAuthAttempts, async (request, response) => {
   const { name, email, password } = normalizeCredentials(request.body || {});
   if (name.length < 2 || name.length > 80) {
@@ -229,6 +234,38 @@ app.get("/api/auth/me", requireSession, async (request, response) => {
   return response.json({ user: publicUser(request.authenticatedUser) });
 });
 
+app.put("/api/auth/profile", requireAllowedOrigin, requireSession, async (request, response) => {
+  const { name } = normalizeCredentials(request.body || {});
+  if (name.length < 2 || name.length > 80) {
+    return response.status(400).json({ error: "Enter a name between 2 and 80 characters." });
+  }
+  const user = request.authenticatedUser;
+  await getUserCollection().updateOne({ _id: user._id }, { $set: { name, updatedAt: new Date() } });
+  return response.json({ user: publicUser({ ...user, name }) });
+});
+
+app.put("/api/auth/password", requireAllowedOrigin, limitAuthAttempts, requireSession, async (request, response) => {
+  const { currentPassword, newPassword } = request.body || {};
+  if (typeof newPassword !== "string" || newPassword.length < 8 || Buffer.byteLength(newPassword) > 72) {
+    return response.status(400).json({ error: "Choose a password with at least 8 characters and at most 72 bytes." });
+  }
+  const user = request.authenticatedUser;
+  if (typeof currentPassword !== "string" || Buffer.byteLength(currentPassword) > 72
+    || !(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    return response.status(400).json({ error: "Current password is incorrect." });
+  }
+  if (currentPassword === newPassword) return response.status(400).json({ error: "Choose a different password." });
+  const version = user.sessionVersion || 0;
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  const result = await getUserCollection().updateOne(
+    { _id: user._id, passwordHash: user.passwordHash, sessionVersion: user.sessionVersion },
+    { $set: { passwordHash, updatedAt: new Date() }, $inc: { sessionVersion: 1 } }
+  );
+  if (!result.matchedCount) return response.status(401).json({ error: "Please sign in again." });
+  issueSession(response, { ...user, sessionVersion: version + 1 });
+  return response.json({ user: publicUser(user) });
+});
+
 app.post("/api/auth/logout", requireAllowedOrigin, async (request, response) => {
   const token = readSessionCookie(request);
   if (token) {
@@ -265,6 +302,7 @@ async function start() {
   database = mongoClient.db(databaseName);
   await database.command({ ping: 1 });
   await getUserCollection().createIndex({ email: 1 }, { unique: true, name: "user_login_email_unique" });
+  await database.collection("trips").createIndex({ ownerId: 1, updatedAt: -1 });
   app.listen(port, "0.0.0.0", () => {
     console.log(`Twar Mal account API connected to Atlas database "${databaseName}" and listening on port ${port}.`);
   });

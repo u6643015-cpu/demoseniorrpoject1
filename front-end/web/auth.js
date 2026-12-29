@@ -1,12 +1,14 @@
 const authOriginMeta = document.querySelector('meta[name="auth-api-origin"]');
 const configuredOrigin = authOriginMeta?.content.trim().replace(/\/+$/, "") || "";
 const localHostname = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-const authOrigin = localHostname? `http://${window.location.hostname}:5001`: configuredOrigin;
-const authApi = authOrigin ? `${authOrigin}/api/auth` : "";
+const authOrigin = configuredOrigin && configuredOrigin !== "__AUTH_API_ORIGIN__"
+  ? configuredOrigin
+  : localHostname ? `http://${window.location.hostname}:5001` : "";
 const authForms = [...document.querySelectorAll("[data-auth-form]")];
 const authPanels = [...document.querySelectorAll("[data-authenticated-panel]")];
 const authTabs = [...document.querySelectorAll(".account-tabs")];
 const configWarnings = [...document.querySelectorAll("[data-auth-config-error]")];
+let currentUser = null;
 
 function showAuthMessage(target, message, isError = true) {
   if (!target) return;
@@ -17,8 +19,10 @@ function showAuthMessage(target, message, isError = true) {
 
 
 function setAuthenticatedUser(user) {
+  const previousUser = currentUser;
+  currentUser = user;
   authForms.forEach((form) => {
-    form.hidden = Boolean(user);
+    form.hidden = Boolean(user) || Boolean(form.closest("#account-modal") && form.dataset.authForm === "signup");
   });
 
   authTabs.forEach((tabs) => {
@@ -52,27 +56,26 @@ function setAuthenticatedUser(user) {
           : "Sign in";
     }
   });
-}
-
-function activeFormAfterLogout() {
-  authForms.forEach((form) => {
-    const modal = form.closest("#account-modal");
-    const activeTab = modal?.querySelector("[data-account-tab].active")?.dataset.accountTab;
-    const activeForm = activeTab === "signup" ? "signup" : "login";
-    form.hidden = modal ? form.dataset.authForm !== activeForm : false;
-  });
+  if (!user) {
+    document.querySelectorAll("[data-account-tab]").forEach(tab => {
+      tab.classList.toggle("active", tab.dataset.accountTab === "signin");
+    });
+  }
+  document.dispatchEvent(new CustomEvent("authchange", { detail: { user, previousUser } }));
 }
 
 async function requestJson(path, options = {}) {
-  if (!authApi) {
+  if (!authOrigin) {
     throw new Error("Sign-in is not configured for this website yet. Set AUTH_API_ORIGIN when building the site.");
   }
 
+  const requestUser = currentUser;
   let response;
   try {
-    response = await fetch(`${authApi}${path}`, {
+    response = await fetch(`${authOrigin}/api${path}`, {
       ...options,
       credentials: "include",
+      signal: AbortSignal.timeout(15000),
       headers: {
         "Content-Type": "application/json",
         ...options.headers
@@ -88,7 +91,15 @@ async function requestJson(path, options = {}) {
   } catch {
     throw new Error("The account service returned an invalid response.");
   }
-  if (!response.ok) throw new Error(result.error || "The account request could not be completed.");
+  if (!response.ok) {
+    const error = new Error(result.error || "The account request could not be completed.");
+    error.status = response.status;
+    if (error.status === 401 && requestUser && requestUser === currentUser && path !== "/auth/login") {
+      setAuthenticatedUser(null);
+      showAuthMessage(document.querySelector("#signin-form [data-auth-status]"), error.message);
+    }
+    throw error;
+  }
   return result;
 }
 
@@ -97,7 +108,7 @@ function setBusy(form, busy) {
   if (!submit) return;
   if (busy) {
     submit.dataset.originalText = submit.textContent;
-    submit.textContent = "Please wait…";
+    submit.textContent = document.documentElement.lang === "th" ? "โปรดรอสักครู่…" : "Please wait…";
   } else {
     submit.textContent = submit.dataset.originalText || submit.textContent;
     delete submit.dataset.originalText;
@@ -130,7 +141,7 @@ async function handleAuthSubmit(event) {
   showAuthMessage(status, "");
   setBusy(form, true);
   try {
-    const result = await requestJson(isSignup ? "/signup" : "/login", {
+    const result = await requestJson(isSignup ? "/auth/signup" : "/auth/login", {
       method: "POST",
       body: JSON.stringify({
         name: String(formData.get("name") || "").trim(),
@@ -139,18 +150,14 @@ async function handleAuthSubmit(event) {
       })
     });
 
+    showServiceWarning("");
     setAuthenticatedUser(result.user);
     form.reset();
     showAuthMessage(status, isSignup ? "Your account is ready." : "You are signed in.", false);
 
     if (form.closest("#account-modal")) {
       form.closest("#account-modal").querySelector("[data-close-account]")?.click();
-      const toast = document.querySelector("#toast");
-      if (toast) {
-        toast.textContent = isSignup ? "Your account is ready." : "You are signed in.";
-        toast.classList.add("show");
-        window.setTimeout(() => toast.classList.remove("show"), 3800);
-      }
+      showToast(isSignup ? "Your account is ready." : "You are signed in.");
     } else {
       window.location.assign("index.html");
     }
@@ -165,9 +172,8 @@ async function handleLogout(event) {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    await requestJson("/logout", { method: "POST", body: "{}" });
+    await requestJson("/auth/logout", { method: "POST", body: "{}" });
     setAuthenticatedUser(null);
-    activeFormAfterLogout();
     const status = authForms.find((form) => !form.hidden)?.querySelector("[data-auth-status]");
     showAuthMessage(status, "You have been signed out.", false);
   } catch (error) {
@@ -191,12 +197,11 @@ document.querySelectorAll("[data-toggle-password]").forEach((button) => {
   });
 });
 
-if (!authApi) {
+if (!authOrigin) {
   showServiceWarning("Account access is not configured on this website yet. Configure AUTH_API_ORIGIN and deploy the backend before using sign-in.");
-} else {
-  requestJson("/me", { method: "GET", headers: {} })
-    .then(({ user }) => setAuthenticatedUser(user))
-    .catch((error) => {
-      if (error.message.includes("Cannot reach the account service")) showServiceWarning(error.message);
-    });
 }
+const authReady = authOrigin && requestJson("/auth/me")
+  .then(({ user }) => { if (!currentUser) setAuthenticatedUser(user); })
+  .catch((error) => {
+    if (!currentUser && error.message.includes("Cannot reach the account service")) showServiceWarning(error.message);
+  });

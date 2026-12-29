@@ -1,60 +1,15 @@
 const assert = require("node:assert/strict");
 const { after, before, test } = require("node:test");
-const { once } = require("node:events");
-
-process.env.NODE_ENV = "test";
-process.env.MONGODB_URI = "mongodb://127.0.0.1:27017/twar-mal-test";
-process.env.MONGODB_DB = "twar-mal-test";
-process.env.JWT_SECRET = "unit-test-secret-that-is-long-enough-123456";
-process.env.FRONTEND_ORIGINS = "http://example.test";
-
-const { app, ObjectId, resolveDatabaseName, setDatabase, userCollectionName } = require("../backend/server.js");
-const accounts = new Map();
-
-const users = {
-  async insertOne(user) {
-    if (accounts.has(user.email)) {
-      const error = new Error("Duplicate email");
-      error.code = 11000;
-      throw error;
-    }
-    user._id = new ObjectId();
-    accounts.set(user.email, user);
-    return { insertedId: user._id };
-  },
-  async findOne(query) {
-    if (query.email) return accounts.get(query.email) || null;
-    return [...accounts.values()].find((user) => user._id.equals(query._id)) || null;
-  },
-  async updateOne(filter, update) {
-    const user = [...accounts.values()].find((candidate) =>
-      candidate._id.equals(filter._id) && candidate.sessionVersion === filter.sessionVersion
-    );
-    if (user) user.sessionVersion += update.$inc.sessionVersion;
-    return { modifiedCount: user ? 1 : 0 };
-  }
-};
-
-setDatabase({
-  collection(name) {
-    assert.equal(name, "users");
-    return users;
-  }
-});
-let server;
+const { startTestApi } = require("./test-api.cjs");
+const { resolveDatabaseName, userCollectionName } = require("../backend/server.js");
+let api;
 let baseUrl;
 
 before(async () => {
-  server = app.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  api = await startTestApi();
+  baseUrl = api.origin;
 });
-
-after(async () => {
-  if (server?.listening) await new Promise((resolve, reject) => {
-    server.close((error) => error ? reject(error) : resolve());
-  });
-});
+after(async () => api?.close());
 
 test("health endpoint reports readiness without exposing configuration", async () => {
   const response = await fetch(`${baseUrl}/health`);
@@ -62,7 +17,7 @@ test("health endpoint reports readiness without exposing configuration", async (
   assert.deepEqual(await response.json(), { status: "ok" });
 });
 
-test("native MongoDB driver targets the users collection", () => {
+test("native MongoDB driver targets the existing users collection", () => {
   assert.equal(userCollectionName, "users");
 });
 
@@ -183,4 +138,93 @@ test("signup, login, current-user lookup, and logout complete a secure session f
     headers: { Cookie: loginCookie }
   });
   assert.equal(expiredSessionResponse.status, 401);
+});
+
+function send(path, { cookie, method = "GET", body, origin = "http://example.test" } = {}) {
+  return fetch(baseUrl + "/api" + path, {
+    method, headers: { "Content-Type": "application/json", Origin: origin, ...(cookie && { Cookie: cookie }) },
+    body: body && JSON.stringify(body)
+  });
+}
+
+async function signup(email) {
+  const response = await send("/auth/signup", { method: "POST", body: { name: "Sample traveler", email, password: "sample-password" } });
+  assert.equal(response.status, 201);
+  return response.headers.get("set-cookie").split(";")[0];
+}
+
+const plan = {
+  destination: "Bangkok", startDate: "2098-05-30", days: 1, customDuration: false,
+  adults: 2, children: 0, seniors: 1, style: "Slow & serene", pickup: "Hotel",
+  arrivalDetails: "Meet at reception", mustSee: "", accessibility: "none", accessibilityNotes: "", specialRequest: "",
+  budgetMin: 1000, budgetMax: 50000, tier: "budget", hotel: "budget-1", roomCategory: "normal", roomView: "standard",
+  bedType: "twin", rooms: 2, roomCountAutomatic: true, transport: "none", vehicleType: "", vehicleModel: "",
+  vehicles: 1, vehicleCountAutomatic: true, mealMin: null, mealMax: null, fineDining: false, appliedMealAllowance: null,
+  appliedBestFitOverage: false, meals: [], itineraryCustomized: true,
+  itinerary: [{ day: 1, morning: "Meet friends", afternoon: "Temple", evening: "Market" }], estimate: 5500
+};
+
+test("saved trips are private, editable by owner only and cannot include checkout data", async () => {
+  const owner = await signup("owner@example.test");
+  const other = await signup("other@example.test");
+  const save = body => send("/trips", { cookie: owner, method: "POST", body });
+  assert.equal((await send("/trips")).status, 401);
+  assert.equal((await send("/trips", { cookie: owner, method: "POST", body: plan, origin: "https://example.invalid" })).status, 403);
+  for (const bad of [{ cardNumber: "test" }, { ownerId: "someone" }, { status: "confirmed" }, { days: 31 },
+    { adults: 12 }, { destination: "Unknown" }, { startDate: "2098-02-30" }, { itinerary: [{ ...plan.itinerary[0], cvc: "test" }] }]) {
+    assert.equal((await save({ ...plan, ...bad })).status, 400);
+  }
+  const response = await save(plan);
+  assert.equal(response.status, 201);
+  const { trip } = await response.json();
+  assert.equal(trip.status, "draft");
+  const path = "/trips/" + trip.id;
+  const list = await send("/trips", { cookie: owner });
+  assert.equal(list.headers.get("cache-control"), "no-store");
+  assert.deepEqual((await list.json()).trips, [trip]);
+  assert.equal(trip.travelers, 3);
+  assert.equal(trip.plan, undefined);
+  assert.deepEqual((await (await send("/trips", { cookie: other })).json()).trips, []);
+  for (const method of ["GET", "PUT", "DELETE"]) {
+    assert.equal((await send(path, { cookie: other, method, body: method === "PUT" ? plan : null })).status, 404);
+  }
+  const updated = { ...plan, specialRequest: "Updated sample" };
+  assert.equal((await send(path, { cookie: owner, method: "PUT", body: updated })).status, 200);
+  assert.deepEqual((await (await send(path, { cookie: owner })).json()).trip.plan, updated);
+  assert.equal((await send(path, { cookie: owner, method: "DELETE" })).status, 200);
+  assert.equal((await send(path, { cookie: owner })).status, 404);
+});
+
+test("test requests preserve their original itinerary and only their owner can cancel", async () => {
+  const cookie = await signup("booking@example.test");
+  const other = await signup("outsider@example.test");
+  const response = await send("/trips/requests", { cookie, method: "POST", body: plan });
+  assert.equal(response.status, 201);
+  const { trip } = await response.json();
+  assert.equal(trip.status, "pending");
+  const path = "/trips/" + trip.id;
+  assert.equal((await send(path + "/cancel", { cookie: other, method: "POST" })).status, 404);
+  assert.equal((await send(path, { cookie, method: "PUT", body: plan })).status, 404);
+  assert.equal((await send(path, { cookie, method: "DELETE" })).status, 404);
+  assert.equal((await send(path + "/cancel", { cookie, method: "POST" })).status, 200);
+  assert.equal((await (await send(path, { cookie })).json()).trip.status, "cancelled");
+});
+
+test("profile updates are limited to name and password changes replace the session", async () => {
+  const email = "profile@example.test";
+  const cookie = await signup(email);
+  const profile = await send("/auth/profile", { cookie, method: "PUT", body: { name: "  New name ", email: "fake@example.test" } });
+  const { user } = await profile.json();
+  assert.equal(user.name, "New name");
+  assert.equal(user.email, email);
+  const change = currentPassword => send("/auth/password", { cookie, method: "PUT", body: { currentPassword, newPassword: "new-sample-password" } });
+  assert.equal((await change("incorrect")).status, 400);
+  const response = await change("sample-password");
+  assert.equal(response.status, 200);
+  const fresh = response.headers.get("set-cookie").split(";")[0];
+  assert.equal((await send("/auth/me", { cookie })).status, 401);
+  assert.equal((await send("/auth/me", { cookie: fresh })).status, 200);
+  const login = password => send("/auth/login", { method: "POST", body: { email, password } });
+  assert.equal((await login("sample-password")).status, 401);
+  assert.equal((await login("new-sample-password")).status, 200);
 });

@@ -114,7 +114,12 @@ for (const button of html.matchAll(/<button\b[^>]*>/g)) {
 for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   const reference = match[1];
   if (/^(?:https?:|#|mailto:|tel:)/.test(reference)) continue;
-  check(fs.existsSync(path.join(root, "dist", reference)), `Missing local asset: ${reference}.`);
+  const [asset, fragment] = reference.split("#");
+  const file = path.join(root, "dist", asset);
+  check(fs.existsSync(file), `Missing local asset: ${reference}.`);
+  if (fragment && asset.endsWith(".svg") && fs.existsSync(file)) {
+    check(fs.readFileSync(file, "utf8").includes(`id="${fragment}"`), `Missing SVG symbol: ${reference}.`);
+  }
 }
 
 const translationKeys = [...html.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]);

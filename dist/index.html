@@ -11,7 +11,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&amp;family=DM+Serif+Display:ital@0;1&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="leaflet/leaflet.css" />
+    <link rel="stylesheet" href="maplibre/maplibre-gl.css" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="explore.css" />
+    <link rel="stylesheet" href="planner.css" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -27,18 +32,19 @@
         </button>
         <div class="nav-links" id="nav-links">
           <a href="#destinations" data-i18n="nav.destinations">Destinations</a>
+          <button type="button" class="nav-map" data-explore="sights" aria-haspopup="dialog" data-map-th="แผนที่">Map</button>
           <a href="#journeys" data-i18n="nav.packages">Journeys</a>
           <a href="#rentals" data-i18n="nav.rentals">Self-drive</a>
           <a href="#about" data-i18n="nav.why">Why us</a>
           <div class="mobile-nav-actions">
             <button class="lang-toggle" type="button" aria-label="Switch language"><span class="active">EN</span><span>ไทย</span></button>
-            <button class="text-button account-trigger" type="button" data-i18n="nav.signin">Sign in</button>
+            <button class="text-button account-trigger" type="button" aria-haspopup="dialog" data-i18n="nav.signin">Sign in</button>
             <button class="button button-small open-planner" type="button" data-i18n="nav.plan">Plan my trip</button>
           </div>
         </div>
         <div class="nav-actions">
           <button class="lang-toggle" type="button" aria-label="Switch language"><span class="active">EN</span><span>ไทย</span></button>
-          <button class="text-button account-trigger" type="button" data-i18n="nav.signin">Sign in</button>
+          <button class="text-button account-trigger" type="button" aria-haspopup="dialog" data-i18n="nav.signin">Sign in</button>
           <button class="button button-small open-planner" type="button" data-i18n="nav.plan">Plan my trip</button>
         </div>
       </nav>
@@ -144,6 +150,18 @@
           </div>
         </div>
 
+        <div class="explore-strip shell">
+          <svg aria-hidden="true" viewBox="0 0 40 40" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+            <path d="m3 10 11-4 12 4 11-4v24l-11 4-12-4-11 4zM14 6v24m12-20v24"/>
+            <path d="M20 13a5 5 0 0 1 5 5q0 3-5 9-5-6-5-9a5 5 0 0 1 5-5" fill="currentColor"/>
+          </svg>
+          <div>
+            <strong data-map-th="สำรวจสถานที่บนแผนที่">Explore on the map</strong>
+            <p data-map-th="ค้นหาสถานที่ท่องเที่ยว ร้านอาหาร และเส้นทาง">Find places to visit, food nearby and routes between stops.</p>
+          </div>
+          <button type="button" class="map-link" data-explore="sights" aria-haspopup="dialog" data-map-th="สถานที่เที่ยว ↗">Attractions ↗</button>
+          <button type="button" class="map-link" data-explore="food" aria-haspopup="dialog" data-map-th="ร้านอาหาร ↗">Restaurants ↗</button>
+        </div>
         <div class="destination-grid shell">
           <article class="destination-card destination-card-large" data-category="city" tabindex="0" data-destination="Bangkok">
             <img src="https://images.unsplash.com/photo-1563492065599-3520f775eeed?auto=format&amp;fit=crop&amp;w=1400&amp;q=85" alt="Ornate Thai temple at sunset" />
@@ -295,7 +313,15 @@
             <details open><summary data-i18n="legal.pricing.title">Pricing &amp; confirmation</summary><div data-i18n="legal.pricing.copy">All amounts are planning estimates in THB. A booking exists only after availability, taxes, activity tickets, hotel conditions, vehicle terms, and the final written quotation are confirmed. Restaurant and delivery bills are paid directly and are never part of the website payment.</div></details>
             <details><summary data-i18n="legal.cancel.title">Cancellation &amp; refunds</summary><div data-i18n="legal.cancel.copy">Twar Mal does not add a cancellation fee. Refundable amounts return to the original payment method. If a selected hotel, activity, or supplier is non-refundable, only that confirmed non-refundable amount is deducted. Processing time depends on the future payment provider and card issuer.</div></details>
             <details><summary data-i18n="legal.rental.title">Vehicle rental terms</summary><div data-i18n="legal.rental.copy">Drivers must meet the confirmed age, licence, identity, deposit, and insurance requirements. Fuel, tolls, parking, ferries, overtime, traffic fines, damage, and late return charges are confirmed before payment. Koh Larn permits motorcycle rental only through this planner.</div></details>
-            <details><summary data-i18n="legal.privacy.title">Privacy &amp; prototype data</summary><div data-i18n="legal.privacy.copy">This version is a frontend demonstration. Planner details stay in the current browser session and test account names may be stored on this device. Do not enter real passwords or card details. A production privacy notice and secure data controls are required before collecting customer information.</div></details>
+            <details><summary data-i18n="legal.privacy.title">Privacy &amp; prototype data</summary><div data-i18n="legal.privacy.copy">Your account stores trips and test booking requests when you choose to save them, including itinerary and accessibility notes. Use sample travel information. Never enter real card details. The map loads tiles from OpenStreetMap. Route previews share the start and destination with the routing provider.</div></details>
+            <details>
+              <summary>Google Maps</summary>
+              <div>
+                <span data-map-th="เมื่อใช้ Google Maps ระบบจะส่งคำค้นหา บริเวณแผนที่ และจุดบนเส้นทางไปยัง Google รวมถึงตำแหน่งของคุณเมื่อคุณเลือกใช้ การใช้ Google Maps อยู่ภายใต้ข้อกำหนดและนโยบายความเป็นส่วนตัวของ Google">When you use Google Maps, Google receives your searches, map area and route points, including your location if you choose to use it. Your use of Google Maps is subject to Google's terms and privacy policy.</span>
+                <a href="https://www.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer" data-map-th="ข้อกำหนด Google Maps">Google Maps Terms</a> ·
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" data-map-th="นโยบายความเป็นส่วนตัวของ Google">Google Privacy Policy</a>
+              </div>
+            </details>
             <details><summary data-i18n="legal.scope.title">Service scope</summary><div data-i18n="legal.scope.copy">Twar Mal arranges the local itinerary, selected activity allowance, hotel, and local transportation after arrival. Flights and intercity bus or train tickets are not sold here. Travelers remain responsible for passports, visas, travel insurance, personal expenses, and following local laws.</div></details>
           </div>
           <p class="legal-draft" data-i18n="legal.draft">Policy draft for demonstration and academic review · professional legal review is required before commercial launch.</p>
@@ -329,36 +355,81 @@
     <div class="modal-shell" id="planner-modal" aria-hidden="true">
       <div class="modal-backdrop" data-close-modal></div>
       <section class="planner-modal" role="dialog" aria-modal="true" aria-labelledby="planner-title">
-        <button class="modal-close" type="button" data-close-modal aria-label="Close planner">×</button>
-        <div class="planner-heading">
-          <div><div class="eyebrow">DESIGN YOUR JOURNEY</div><h2 id="planner-title">A few details.<br /><em>Endless possibilities.</em></h2></div>
-          <div class="step-indicator"><span class="active">1</span><i></i><span>2</span></div>
-        </div>
-        <form id="planner-form">
-          <div class="form-grid">
-            <label class="field"><span>Destination</span><select id="planner-destination" required></select></label>
-            <label class="field"><span>Journey length</span><select id="planner-duration" required><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">1 week</option><option value="14">2 weeks</option><option value="custom">Custom duration</option></select></label>
-            <label class="field custom-days-field" hidden><span>Number of days</span><input id="custom-days" type="number" min="1" max="30" value="5" /></label>
-            <label class="field"><span>Total travelers</span><input id="traveler-count" type="number" min="1" max="12" value="2" readonly aria-describedby="traveler-status" /></label>
-            <div class="traveler-composition field-wide" role="group" aria-labelledby="traveler-composition-title">
-              <div class="traveler-composition-head"><strong id="traveler-composition-title">Who is traveling?</strong><span>Maximum 12 guests · the same package estimate is used per traveler until the final quote.</span></div>
-              <label class="field"><span>Adults</span><input id="adult-count" type="number" min="1" max="12" value="2" required /></label>
-              <label class="field"><span>Children</span><input id="child-count" type="number" min="0" max="11" value="0" /></label>
-              <label class="field"><span>Seniors</span><input id="senior-count" type="number" min="0" max="11" value="0" /></label>
-              <p id="traveler-status" aria-live="polite">2 adults · 2 travelers total</p>
-            </div>
-            <label class="field"><span>Preferred start date</span><input id="start-date" type="date" required /></label>
-            <label class="field"><span>Travel style</span><select id="planner-style"><option value="Slow &amp; serene">Slow &amp; serene</option><option value="Social &amp; vibrant" selected>Social &amp; vibrant</option><option value="Family explorer">Family explorer</option><option value="Island reset">Island reset</option></select></label>
-            <label class="field"><span>Arrival or pickup point</span><select id="pickup-point"><option value="Airport or station">Airport or station</option><option value="Hotel">Hotel</option><option value="Meet in the city">Meet in the city</option><option value="No pickup needed">No pickup needed</option></select></label>
-            <label class="field field-wide"><span>Arrival details · optional</span><input id="arrival-details" type="text" placeholder="Flight or train number, arrival time, hotel, or meeting point" /></label>
-            <label class="field field-wide"><span>Must-see places &amp; activities · optional</span><textarea id="must-see" rows="2" placeholder="Temples, beaches, markets, nightlife, accessible activities, or exact places you want included…"></textarea></label>
-            <label class="field"><span>Accessibility preference</span><select id="accessibility-level"><option value="none">No special requirement</option><option value="step-free">Step-free routes</option><option value="wheelchair">Wheelchair-friendly planning</option><option value="reduced-walking">Reduced walking and more rest</option><option value="sensory">Visual, hearing, or sensory support</option><option value="other">Other requirement</option></select></label>
-            <label class="field"><span>Accessibility notes · optional</span><input id="accessibility-notes" type="text" placeholder="Mobility equipment, pace, assistance, or room access" /></label>
-            <div class="trip-scope-note field-wide"><strong>What Twar Mal arranges</strong><span>Your editable itinerary, selected activity allowance, hotel, and local transportation after arrival.</span><span><b>Not sold here:</b> flights, intercity bus or train tickets, and restaurant or delivery bills.</span></div>
-            <section class="budget-advisor field-wide" aria-labelledby="budget-title">
+        <svg xmlns="http://www.w3.org/2000/svg" class="plan-symbols" width="0" height="0" aria-hidden="true">
+          <symbol id="pi-compass" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13"/><path d="M16 0v6m0 20v6M0 16h6m20 0h6"/><path d="m23 9-4.5 9.5L9 23l4.5-9.5Z"/><path fill="currentColor" d="m23 9-4.5 9.5-5-5Z"/></symbol>
+          <symbol id="pi-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+          <symbol id="pi-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2"/></symbol>
+          <symbol id="pi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+          <symbol id="pi-map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/></symbol>
+          <symbol id="pi-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3a6 6 0 0 1 4 6"/></symbol>
+          <symbol id="pi-case" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3"/><path d="M9 6V3h6v3M8 6v15m8-15v15"/></symbol>
+          <symbol id="pi-bed" viewBox="0 0 24 24"><path d="M2 20V6m0 10h20v4M2 13h20v3m-11-3V8h8q3 0 3 3v2"/><circle cx="7" cy="10" r="2"/></symbol>
+          <symbol id="pi-car" viewBox="0 0 24 24"><path d="M3 18h18v-6l-3-7H6l-3 7zm1-8h16M6 14h2m8 0h2M5 18v2m14-2v2"/></symbol>
+          <symbol id="pi-food" viewBox="0 0 24 24"><path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18m12 0V3q-5 2-5 10h5"/></symbol>
+          <symbol id="pi-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+          <symbol id="pi-refresh" viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11A9 9 0 1 1 5 18"/></symbol>
+          <symbol id="pi-bookmark" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5Z"/></symbol>
+        </svg>
+        <header class="planner-heading">
+          <h2 id="planner-title"><svg class="plan-icon" aria-hidden="true"><use href="#pi-compass"/></svg><span data-plan-th="วางแผนทริป">Plan your trip</span></h2>
+          <div class="planner-saves">
+            <button class="trip-link" id="open-saved-trips" type="button" hidden>My trips</button>
+            <button class="save-plan" type="button" data-save-trip aria-describedby="save-caption"><svg class="plan-icon" aria-hidden="true"><use href="#pi-bookmark"/></svg><span>Save trip</span></button>
+            <span id="save-caption" class="sr-only"></span>
+          </div>
+          <button class="modal-close" type="button" data-close-modal aria-label="Close planner">×</button>
+        </header>
+        <form id="planner-form" novalidate>
+          <nav class="plan-steps" aria-label="Trip planner">
+            <button type="button" data-step="basics" aria-controls="panel-basics"><b>1</b><span data-plan-th="ทริป">Trip details</span></button>
+            <button type="button" data-step="budget" aria-controls="panel-budget"><b>2</b><span data-plan-th="งบประมาณ">Budget</span></button>
+            <button type="button" data-step="stay" aria-controls="panel-stay"><b>3</b><span data-plan-th="ที่พักและรถ">Stay &amp; transport</span></button>
+            <button type="button" data-step="meals" aria-controls="panel-meals"><b>4</b><span data-plan-th="อาหาร">Meals</span></button>
+            <button type="button" data-step="itinerary" aria-controls="panel-itinerary"><b>5</b><span data-plan-th="แผนเที่ยว">Itinerary</span></button>
+          </nav>
+          <div class="plan-editor">
+            <section id="panel-basics" data-panel="basics" aria-labelledby="basics-title">
+              <h3 id="basics-title" data-plan-th="ไปที่ไหน เมื่อไรดี">Where and when?</h3>
+              <div class="form-grid">
+                <label class="field has-icon"><span>Destination</span><svg class="plan-icon" aria-hidden="true"><use href="#pi-pin"/></svg><select id="planner-destination" required></select></label>
+                <label class="field has-icon"><span>Travel style</span><svg class="plan-icon" aria-hidden="true"><use href="#pi-compass"/></svg><select id="planner-style"><option value="Slow &amp; serene">Slow &amp; serene</option><option value="Social &amp; vibrant" selected>Social &amp; vibrant</option><option value="Family explorer">Family explorer</option><option value="Island reset">Island reset</option></select></label>
+                <label class="field has-icon"><span>Preferred start date</span><svg class="plan-icon" aria-hidden="true"><use href="#pi-calendar"/></svg><input id="start-date" type="date" required /></label>
+                <label class="field has-icon"><span>Journey length</span><svg class="plan-icon" aria-hidden="true"><use href="#pi-clock"/></svg><select id="planner-duration" required><option value="1">1 day</option><option value="3" selected>3 days</option><option value="7">1 week</option><option value="14">2 weeks</option><option value="custom">Custom duration</option></select></label>
+                <label class="field custom-days-field" hidden><span>Number of days</span><input id="custom-days" required type="number" disabled min="1" max="30" value="5" /></label>
+              </div>
+              <div class="traveler-composition" role="group" aria-labelledby="traveler-composition-title">
+                <div class="traveler-composition-head"><h3 id="traveler-composition-title">Who is traveling?</h3><span data-plan-th="สูงสุด 12 คน">Up to 12 travelers</span></div>
+                <input type="hidden" id="traveler-count" value="2" />
+                <div class="traveler-counts">
+                  <div class="party-counter">
+                    <label for="adult-count">Adults</label>
+                    <div><button type="button" data-amount="-1">−</button><input id="adult-count" type="number" min="1" max="12" value="2" inputmode="numeric" required /><button type="button" data-amount="1">+</button></div>
+                  </div>
+                  <div class="party-counter">
+                    <label for="child-count">Children</label>
+                    <div><button type="button" data-amount="-1">−</button><input id="child-count" type="number" min="0" max="11" value="0" inputmode="numeric" required /><button type="button" data-amount="1">+</button></div>
+                  </div>
+                  <div class="party-counter">
+                    <label for="senior-count">Seniors</label>
+                    <div><button type="button" data-amount="-1">−</button><input id="senior-count" type="number" min="0" max="11" value="0" inputmode="numeric" required /><button type="button" data-amount="1">+</button></div>
+                  </div>
+                </div>
+                <p id="traveler-status" aria-live="polite"></p>
+              </div>
+              <details class="plan-more" id="arrival-options">
+                <summary><span data-plan-th="จุดรับและการเข้าถึง">Pickup &amp; accessibility</span><small data-plan-th="ไม่บังคับ">Optional</small></summary>
+                <div class="form-grid">
+                <label class="field"><span>Arrival or pickup point</span><select id="pickup-point"><option value="Airport or station">Airport or station</option><option value="Hotel">Hotel</option><option value="Meet in the city">Meet in the city</option><option value="No pickup needed">No pickup needed</option></select></label>
+                <label class="field"><span>Arrival details · optional</span><input id="arrival-details" maxlength="500" type="text" placeholder="Flight or train number, arrival time, hotel, or meeting point" /></label>
+                <label class="field"><span>Accessibility preference</span><select id="accessibility-level"><option value="none">No special requirement</option><option value="step-free">Step-free routes</option><option value="wheelchair">Wheelchair-friendly planning</option><option value="reduced-walking">Reduced walking and more rest</option><option value="sensory">Visual, hearing, or sensory support</option><option value="other">Other requirement</option></select></label>
+                <label class="field"><span>Accessibility notes · optional</span><input id="accessibility-notes" maxlength="500" type="text" placeholder="Mobility equipment, pace, assistance, or room access" /></label>
+                </div>
+              </details>
+            </section>
+            <section id="panel-budget" data-panel="budget" aria-labelledby="budget-title" hidden>
+              <section class="budget-advisor field-wide" aria-labelledby="budget-title">
               <div class="budget-advisor-head">
                 <div>
-                  <span class="budget-kicker">SMART BUDGET PLANNER</span>
                   <h3 id="budget-title">What is your total trip budget?</h3>
                   <p>Tell us your minimum and maximum total in THB. We will match the travel package, hotel room, included activity allowance, transportation, and an optional meal budget.</p>
                 </div>
@@ -371,13 +442,16 @@
                 <div><strong id="budget-status">Enter your minimum and maximum budget.</strong><span id="budget-spend">We will show the complete travel options inside your range.</span></div>
                 <button id="apply-budget" type="button" disabled>Use best-fit suggestions</button>
               </div>
-              <div class="budget-recommendations" id="budget-recommendations" hidden>
+              <details class="plan-more" id="budget-recommendations" hidden>
+                <summary data-plan-th="ดูรายละเอียดคำแนะนำ">View suggested options</summary>
+                <div class="budget-recommendations">
                 <article><span>01 · TRAVEL PACKAGE</span><strong id="budget-package-title"></strong><p id="budget-package-copy"></p></article>
                 <article><span>02 · HOTEL ROOM</span><strong id="budget-hotel-title"></strong><p id="budget-hotel-copy"></p></article>
                 <article><span>03 · ATTRACTIONS &amp; ACTIVITIES</span><strong id="budget-activity-title"></strong><p id="budget-activity-copy"></p></article>
                 <article><span>04 · TRANSPORTATION</span><strong id="budget-transport-title"></strong><p id="budget-transport-copy"></p></article>
                 <article><span>05 · MEALS</span><strong id="budget-meal-title"></strong><p id="budget-meal-copy"></p></article>
-              </div>
+                </div>
+              </details>
               <p class="budget-note" id="budget-note">No meal cost is added unless you enter both meal-budget fields.</p>
             </section>
             <fieldset class="tier-picker field-wide">
@@ -389,19 +463,41 @@
               </div>
               <small class="tier-budget-note" id="tier-budget-note">Enter a total budget range to see which comfort levels are affordable.</small>
             </fieldset>
-            <label class="field field-wide"><span>Hotel</span><select id="hotel-choice"></select><small class="field-hint" id="hotel-range-note">Select a destination and comfort level to see researched hotel examples.</small></label>
-            <label class="field"><span>Room category</span><select id="room-category"><option value="normal" selected>Normal room · base rate</option><option value="family">Family room · +60%</option><option value="presidential">Presidential room · ×4</option></select></label>
-            <label class="field"><span>Room view</span><select id="room-view"><option value="standard" selected>Standard / no special view · included</option><option value="landscape">Landscape view · +10%</option><option value="mountain">Mountain view · +15%</option><option value="sea">Sea view · +25%</option></select></label>
-            <label class="field"><span>Bed type · no price change</span><select id="bed-type"><option value="single">Single bed</option><option value="twin" selected>Twin beds</option><option value="king">King-size bed</option></select><small class="field-hint">Bed choice does not change the room price.</small></label>
-            <label class="field"><span>Number of rooms</span><input id="room-count" type="number" min="1" max="12" value="1" /><small class="field-hint" id="room-capacity-note">Minimum room quantity is calculated from travelers and room category.</small></label>
-            <label class="field"><span>Getting around</span><select id="transport-choice"><option value="none">No Twar Mal transportation · ฿0</option><option value="moto">Motorcycle rental · model-based</option><option value="car">Self-drive car · from ฿800 / day</option><option value="driver">Private car + driver · from ฿1,700 / day</option></select><small class="field-hint" id="transport-policy">Choose a vehicle type and model to see its daily rate.</small></label>
-            <label class="field vehicle-detail-field" hidden><span>Vehicle type</span><select id="vehicle-type"></select></label>
-            <label class="field vehicle-detail-field field-wide" hidden><span>Brand, model &amp; year</span><select id="vehicle-model"></select></label>
-            <label class="field vehicle-count-field" hidden><span id="vehicle-count-label">Vehicles</span><input id="vehicle-count" type="number" min="1" max="12" value="1" /><small class="field-hint" id="vehicle-capacity-note">Minimum quantity is calculated from vehicle capacity.</small></label>
-
-            <fieldset class="meal-planner field-wide">
-              <legend>Meal planner · restaurant bills are not added</legend>
-              <p>Set a meal budget for the whole trip, then plan breakfast, lunch, or dinner for any day. Customers pay restaurants directly. You can still reserve part of a modest meal budget for one fine-dining experience.</p>
+            </section>
+            <section id="panel-stay" data-panel="stay" aria-labelledby="stay-title" hidden>
+              <h3 id="stay-title" data-plan-th="ที่พัก">Where to stay</h3>
+              <div class="form-grid">
+                <label class="field field-wide"><span>Hotel</span><select id="hotel-choice"></select><small class="field-hint" id="hotel-range-note">Select a destination and comfort level to see researched hotel examples.</small></label>
+                <label class="field"><span>Room category</span><select id="room-category"><option value="normal" selected>Normal room · base rate</option><option value="family">Family room · +60%</option><option value="presidential">Presidential room · ×4</option></select></label>
+                <label class="field"><span>Room view</span><select id="room-view"><option value="standard" selected>Standard / no special view · included</option><option value="landscape">Landscape view · +10%</option><option value="mountain">Mountain view · +15%</option><option value="sea">Sea view · +25%</option></select></label>
+                <label class="field"><span>Bed type · no price change</span><select id="bed-type"><option value="single">Single bed</option><option value="twin" selected>Twin beds</option><option value="king">King-size bed</option></select><small class="field-hint">Bed choice does not change the room price.</small></label>
+                <label class="field"><span>Number of rooms</span><input id="room-count" type="number" min="1" max="12" value="1" /><small class="field-hint" id="room-capacity-note">Minimum room quantity is calculated from travelers and room category.</small></label>
+              </div>
+              <h3 class="second-heading" data-plan-th="การเดินทางในพื้นที่">Getting around</h3>
+              <div class="form-grid">
+                <label class="field field-wide"><span>Getting around</span><select id="transport-choice"><option value="none">No Twar Mal transportation · ฿0</option><option value="moto">Motorcycle rental · model-based</option><option value="car">Self-drive car · from ฿800 / day</option><option value="driver">Private car + driver · from ฿1,700 / day</option></select><small class="field-hint" id="transport-policy">Choose a vehicle type and model to see its daily rate.</small></label>
+                <label class="field vehicle-detail-field" hidden><span>Vehicle type</span><select id="vehicle-type"></select></label>
+                <label class="field vehicle-count-field" hidden><span id="vehicle-count-label">Vehicles</span><input id="vehicle-count" type="number" disabled min="1" max="12" value="1" /><small class="field-hint" id="vehicle-capacity-note">Minimum quantity is calculated from vehicle capacity.</small></label>
+                <label class="field vehicle-detail-field field-wide" hidden><span>Brand, model &amp; year</span><select id="vehicle-model"></select></label>
+              </div>
+            </section>
+            <section id="panel-meals" data-panel="meals" aria-labelledby="meals-title" hidden>
+              <h3 id="meals-title" data-plan-th="วางแผนมื้ออาหาร">Plan your meals</h3>
+              <p class="section-hint" data-plan-th="เพิ่มร้านอาหารสำหรับแต่ละวันและชำระเงินกับร้านโดยตรง">Pick a restaurant for any day. You’ll pay the venue directly.</p>
+              <div class="meal-planner">
+                <div class="meal-builder">
+                <label class="field"><span>Day</span><select id="meal-day"></select></label>
+                <label class="field"><span>Meal</span><select id="meal-type"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option></select></label>
+                <label class="field"><span>Preference</span><select id="meal-preference"><option value="Breakfast at hotel">Breakfast at hotel</option><option value="Local favorites &amp; hidden gems">Local favorites &amp; hidden gems</option><option value="Halal-friendly">Halal-friendly</option><option value="Vegetarian-friendly">Vegetarian-friendly</option><option value="High-end restaurant">High-end restaurant</option><option value="Surprise me">Surprise me</option></select></label>
+                <label class="field"><span>Restaurant</span><input id="restaurant-name" maxlength="250" type="text" placeholder="Hotel, restaurant name, or leave for us" /></label>
+                </div>
+                <div class="plan-tools">
+                  <button class="plan-secondary" type="button" data-explore="food" aria-haspopup="dialog"><svg class="plan-icon" aria-hidden="true"><use href="#pi-map"/></svg><span data-plan-th="ค้นหาร้านอาหาร">Find restaurants</span></button>
+                  <button class="plan-primary" id="add-meal" type="button">Add meal</button>
+                </div>
+                <div class="meal-plan-list" id="meal-plan-list"></div>
+              </div>
+              <h3 class="second-heading" data-plan-th="งบอาหาร · ไม่บังคับ">Meal budget · optional</h3>
               <div class="meal-budget-panel">
                 <div class="budget-range-inputs">
                   <label class="budget-input" for="meal-budget-min"><span>Meal budget minimum · THB</span><div class="budget-money"><b>฿</b><input id="meal-budget-min" type="number" min="0" step="100" inputmode="numeric" placeholder="2,500" /></div><small>Total restaurant allowance for the whole trip.</small></label>
@@ -410,31 +506,70 @@
                 <label class="fine-dining-toggle"><input id="meal-fine-dining" type="checkbox" /><span><strong>Keep room for one fine-dining meal</strong><small>Assign it to breakfast, lunch, or dinner below. The planner protects a sensible allowance for that one special meal.</small></span></label>
                 <p class="meal-budget-status" id="meal-budget-status">Leave both fields blank to add ฿0 for meals. Restaurant, hotel dining, and delivery costs stay outside the estimate.</p>
               </div>
-              <div class="meal-builder">
-                <label class="field"><span>Day</span><select id="meal-day"></select></label>
-                <label class="field"><span>Meal</span><select id="meal-type"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option></select></label>
-                <label class="field"><span>Preference</span><select id="meal-preference"><option value="Breakfast at hotel">Breakfast at hotel</option><option value="Local favorites &amp; hidden gems">Local favorites &amp; hidden gems</option><option value="Halal-friendly">Halal-friendly</option><option value="Vegetarian-friendly">Vegetarian-friendly</option><option value="High-end restaurant">High-end restaurant</option><option value="Surprise me">Surprise me</option></select></label>
-                <label class="field"><span>Restaurant</span><input id="restaurant-name" type="text" placeholder="Hotel, restaurant name, or leave for us" /></label>
-                <button class="meal-add" id="add-meal" type="button">Add this meal <span>＋</span></button>
+            </section>
+            <section id="panel-itinerary" data-panel="itinerary" aria-labelledby="itinerary-title" hidden>
+              <div class="itinerary-builder">
+                <h3 id="itinerary-title" data-plan-th="แผนเที่ยวรายวัน">Day-by-day itinerary</h3>
+                <p class="section-hint" data-plan-th="แก้ไขช่วงเวลาใดก็ได้ หรือเพิ่มสถานที่จากแผนที่">Edit any time slot or add a stop from the map.</p>
+                <div class="plan-tools">
+                  <button class="plan-secondary" type="button" data-explore="sights" aria-haspopup="dialog"><svg class="plan-icon" aria-hidden="true"><use href="#pi-map"/></svg><span data-plan-th="เพิ่มจากแผนที่">Add from map</span></button>
+                  <button class="plan-secondary" id="regenerate-itinerary" type="button"><svg class="plan-icon" aria-hidden="true"><use href="#pi-refresh"/></svg><span data-plan-th="สร้างแผนใหม่">Reset suggestions</span></button>
+                </div>
+                <div id="day-switcher">
+                  <button type="button" id="previous-day">‹</button>
+                  <div id="trip-days"></div>
+                  <button type="button" id="next-day">›</button>
+                </div>
+                <div class="itinerary-list" id="itinerary-list"></div>
+                <p class="itinerary-note"></p>
               </div>
-              <div class="meal-plan-list" id="meal-plan-list"><span class="meal-empty">No meals planned yet. Restaurant costs stay outside this total.</span></div>
-            </fieldset>
-            <fieldset class="itinerary-builder field-wide">
-              <div class="itinerary-heading"><div><legend>Day-by-day itinerary</legend><p>Start with suggestions for your destination, travel style, ages, accessibility needs, meals, and must-see places. Every time slot remains editable.</p></div><button id="regenerate-itinerary" type="button">Regenerate suggestions</button></div>
-              <div class="itinerary-list" id="itinerary-list" aria-live="polite"></div>
-              <p class="itinerary-note">Suggested stops are not reservations. Exact opening hours, tickets, travel times, accessibility, and availability are confirmed in the final quotation.</p>
-            </fieldset>
-            <label class="field field-wide"><span>Anything you want to add or change?</span><textarea id="special-request" rows="3" placeholder="Places you love, mobility needs, hotel preference, celebrations…"></textarea></label>
+              <div class="form-grid">
+                <label class="field field-wide"><span>Must-see places &amp; activities · optional</span><textarea id="must-see" maxlength="1000" rows="2" placeholder="Temples, beaches, markets, nightlife, accessible activities, or exact places you want included…"></textarea></label>
+                <label class="field field-wide"><span>Anything you want to add or change?</span><textarea id="special-request" maxlength="2000" rows="2" placeholder="Places you love, mobility needs, hotel preference, celebrations…"></textarea></label>
+              </div>
+            </section>
           </div>
-          <div class="estimate-bar">
-            <div><span id="estimate-label">Website estimate · meals excluded</span><strong id="estimate-total">฿8,200</strong><small class="estimate-status">Estimate only · final written quote before any real payment</small><small id="estimate-note">for 2 guests · 3 days · 1 room · 2 hotel nights</small><small id="estimate-breakdown">Package ฿5,400 (activities ฿1,500) + hotel ฿2,800 + transport ฿0 · meals excluded · card ฿8,200</small></div>
-            <button class="button" id="review-trip-button" type="submit">Review &amp; confirm <span>→</span></button>
-          </div>
-          <p class="estimate-budget-alert" id="estimate-budget-alert" aria-live="polite"></p>
-          <p class="estimate-disclaimer">Hotel estimates are added to this total and confirmed for your dates before payment. Restaurant bills are never included. Seasonal rates, availability, taxes, fuel, parking, ferries, overtime, and deposits may change the final confirmed quote.</p>
+          <aside class="trip-preview" id="trip-preview" aria-labelledby="preview-city">
+            <svg class="trip-art" viewBox="0 0 720 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use id="trip-artwork" href="assets/thailand.svg#city"/></svg>
+            <div class="trip-meta">
+              <h3 id="preview-city"></h3>
+              <p><svg class="plan-icon" aria-hidden="true"><use href="#pi-calendar"/></svg><span id="preview-dates"></span></p>
+              <p><svg class="plan-icon" aria-hidden="true"><use href="#pi-people"/></svg><span id="estimate-note"></span></p>
+            </div>
+            <dl id="estimate-breakdown">
+              <div><dt><svg class="plan-icon" aria-hidden="true"><use href="#pi-case"/></svg><span data-plan-th="แพ็กเกจ">Travel package</span></dt><dd id="cost-package"></dd></div>
+              <div><dt><svg class="plan-icon" aria-hidden="true"><use href="#pi-bed"/></svg><span data-plan-th="ที่พัก">Hotel</span></dt><dd id="cost-hotel"></dd></div>
+              <div><dt><svg class="plan-icon" aria-hidden="true"><use href="#pi-car"/></svg><span data-plan-th="การเดินทาง">Transport</span></dt><dd id="cost-transport"></dd></div>
+              <div><dt><svg class="plan-icon" aria-hidden="true"><use href="#pi-food"/></svg><span data-plan-th="อาหาร">Meals</span></dt><dd id="cost-food"></dd></div>
+            </dl>
+            <div class="price-total">
+              <div><span data-plan-th="ประมาณการรวม">Estimated total</span><strong id="estimate-total"></strong></div>
+              <span id="price-each"></span>
+              <small id="estimate-label"></small>
+            </div>
+            <div id="budget-balance" hidden><meter min="0" max="1"></meter><span></span></div>
+            <p class="estimate-budget-alert" id="estimate-budget-alert" aria-live="polite"></p>
+            <details class="plan-more cost-help">
+              <summary data-plan-th="รวมอะไรบ้าง">What’s included?</summary>
+              <p id="cost-details"></p>
+              <p data-plan-th="ค่าอาหาร ตั๋วเครื่องบินและการเดินทางระหว่างเมืองชำระแยกต่างหาก ต้องยืนยันราคาสุดท้ายก่อนชำระเงินจริง">Pay separately for meals, flights and intercity tickets. A final quote is required before payment.</p>
+            </details>
+          </aside>
+          <footer class="plan-actions">
+            <button class="plan-secondary" type="button" id="plan-map" data-explore="sights" aria-haspopup="dialog"><svg class="plan-icon" aria-hidden="true"><use href="#pi-map"/></svg><span data-plan-th="สำรวจแผนที่">Explore map</span></button>
+            <button class="plan-secondary" type="button" id="plan-back" hidden><svg class="plan-icon" aria-hidden="true"><use href="#pi-next"/></svg><span data-plan-th="ย้อนกลับ">Back</span></button>
+            <button type="button" id="show-estimate" aria-controls="trip-preview" aria-expanded="false"><span data-plan-th="ประมาณการ">Estimate</span><strong></strong></button>
+            <button class="plan-primary" id="plan-next" type="button"><span></span><svg class="plan-icon" aria-hidden="true"><use href="#pi-next"/></svg></button>
+            <button class="plan-primary" id="review-trip-button" type="submit" hidden><span data-plan-th="ตรวจสอบทริป">Review trip</span><svg class="plan-icon" aria-hidden="true"><use href="#pi-next"/></svg></button>
+            <button class="plan-primary" id="plan-fix" type="button" hidden></button>
+          </footer>
         </form>
 
         <div class="booking-review" hidden>
+          <div class="review-tools">
+            <button class="back-to-plan plan-secondary" type="button">← Edit journey</button>
+            <button class="plan-secondary" id="print-trip" type="button" data-plan-th="พิมพ์แผนเที่ยว">Print itinerary</button>
+          </div>
           <div class="review-card">
             <div class="eyebrow">YOUR JOURNEY</div>
             <h3 id="review-title">3 days in Bangkok</h3>
@@ -443,6 +578,11 @@
             <small class="review-confirmation-note">Not a confirmed booking · availability and the final written quotation must be accepted first.</small>
           </div>
           <div class="checkout-card">
+            <section class="booking-request">
+              <h4>My bookings</h4>
+              <p>Save a pending request to your account for testing. No reservation, notification or payment will be made.</p>
+              <button class="button button-full" id="save-request" type="button">Save test booking request</button>
+            </section>
             <div class="secure-row"><span>◆</span><div><strong>Card payment</strong><small>Prototype checkout · no charge will be made</small></div></div>
             <p class="demo-warning"><strong>Demonstration only.</strong> Never enter a real card number. Use the safe test details below.</p>
             <button class="test-data-button" id="fill-test-card" type="button">Fill safe test card</button>
@@ -452,7 +592,6 @@
             <button class="button button-full" id="demo-payment" type="button">Complete test booking</button>
             <p>Nothing is submitted or stored. Live card processing requires a certified payment provider and secure backend before launch.</p>
           </div>
-          <button class="back-to-plan" type="button">← Edit journey</button>
         </div>
       </section>
     </div>
@@ -463,7 +602,7 @@
         <button class="modal-close" type="button" data-close-account aria-label="Close account">×</button>
         <img src="assets/twar-mal-logo.jpeg" alt="Twar Mal" />
         <h2 id="account-title">Welcome to Twar Mal.</h2>
-        <p>Save your journey and return whenever you are ready.</p>
+        <p id="signin-prompt">Save your journey and return whenever you are ready.</p>
         <p class="demo-warning"><strong>Account security.</strong> Use a unique password. Your password is sent only to the configured account API and is never stored in the browser.</p>
         <p class="auth-warning" data-auth-config-error hidden role="status"></p>
         <div class="account-tabs"><button class="active" type="button" data-account-tab="signin">Sign in</button><button type="button" data-account-tab="signup">Create account</button></div>
@@ -481,19 +620,185 @@
           <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
           <button class="button button-full" type="submit">Create account</button>
         </form>
-        <section class="auth-signed-in" data-authenticated-panel hidden aria-live="polite">
-          <strong>You're signed in.</strong>
-          <p data-auth-user-name></p>
-          <p data-auth-user-email></p>
-          <button type="button" data-auth-logout>Sign out</button>
-          <p class="auth-message" data-auth-status role="status" aria-live="polite"></p>
+        <section class="dashboard" data-authenticated-panel hidden>
+          <header class="traveler-header">
+            <div class="traveler-initial" aria-hidden="true"></div>
+            <div class="traveler-identity">
+              <span class="traveler-label" data-th="บัญชีนักเดินทาง">Traveler account</span>
+              <h2 id="traveler-name" data-auth-user-name></h2>
+              <p data-auth-user-email></p>
+            </div>
+            <button type="button" data-auth-logout data-th="ออกจากระบบ">Sign out</button>
+          </header>
+          <nav class="dashboard-nav" aria-label="Account">
+            <button type="button" data-view="trips" aria-pressed="true" data-th="ทริปของฉัน">My trips</button>
+            <button type="button" data-view="bookings" aria-pressed="false" data-th="การจองของฉัน">My bookings</button>
+            <button type="button" data-view="profile" aria-pressed="false" data-th="โปรไฟล์">My profile</button>
+          </nav>
+          <div class="dashboard-content">
+            <p class="auth-message" data-auth-status role="status"></p>
+            <section id="trip-library">
+              <div class="library-heading">
+                <h3 id="library-title">Saved trips</h3>
+                <button class="button" type="button" id="new-trip" data-th="＋ วางแผนทริป">＋ Plan a trip</button>
+              </div>
+              <p id="library-caption"></p>
+              <div id="trip-list" aria-live="polite"></div>
+              <div class="library-empty" hidden>
+                <svg aria-hidden="true" width="108" height="60" viewBox="0 0 108 60" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M14 46c19 18 56 9 37-3-23-15 6-27 28-14" stroke-dasharray="4 5" stroke="#af7b34"/>
+                  <circle cx="12" cy="43" r="4"/>
+                  <path d="M88 39S75 25 75 17a13 13 0 1 1 26 0c0 8-13 22-13 22Z"/>
+                  <circle cx="88" cy="17" r="5"/>
+                </svg>
+                <h4></h4><p></p>
+              </div>
+            </section>
+            <section id="profile-settings" hidden>
+              <form class="account-form" id="profile-form">
+                <h3 data-th="ข้อมูลส่วนตัว">Personal details</h3>
+                <label class="field"><span data-th="ชื่อที่แสดง">Display name</span><input id="profile-name" name="name" autocomplete="name" minlength="2" maxlength="80" required /></label>
+                <label class="field"><span data-th="อีเมลสำหรับเข้าสู่ระบบ">Sign-in email</span><input id="profile-email" type="email" autocomplete="email" readonly /></label>
+                <button class="button" type="submit" data-th="บันทึกโปรไฟล์">Save profile</button>
+                <p class="auth-message" data-auth-status role="status"></p>
+              </form>
+              <form class="account-form" id="password-form">
+                <h3 data-th="เปลี่ยนรหัสผ่าน">Change password</h3>
+                <input id="password-email" type="email" autocomplete="username" hidden readonly />
+                <label class="field"><span data-th="รหัสผ่านปัจจุบัน">Current password</span><input type="password" name="currentPassword" autocomplete="current-password" required /></label>
+                <label class="field"><span data-th="รหัสผ่านใหม่ อย่างน้อย 8 ตัวอักษร">New password · 8+ characters</span><input type="password" name="newPassword" autocomplete="new-password" minlength="8" required /></label>
+                <label class="field"><span data-th="ยืนยันรหัสผ่านใหม่">Confirm new password</span><input type="password" name="confirmPassword" autocomplete="new-password" required /></label>
+                <button class="button" type="submit" data-th="เปลี่ยนรหัสผ่าน">Change password</button>
+                <p class="auth-message" data-auth-status role="status"></p>
+              </form>
+            </section>
+          </div>
         </section>
         <small><a href="login.html">Open the full sign-in page</a> · <a href="signup.html">Create an account</a></small>
       </section>
     </div>
 
+    <dialog id="explore" aria-labelledby="explore-title">
+      <header class="explore-head">
+        <h2 id="explore-title" data-map-th="สำรวจแผนที่">Explore the map</h2>
+        <select id="explore-destination" aria-label="Destination"></select>
+        <select id="map-provider" aria-label="Map provider" hidden>
+          <option value="osm">OpenStreetMap</option>
+          <option value="google">Google Maps</option>
+        </select>
+        <button id="explore-close" aria-label="Close map" type="button" autofocus>×</button>
+      </header>
+      <form id="map-setup" hidden autocomplete="off">
+        <h3 data-map-th="ทดลองใช้ Google Maps">Try Google Maps</h3>
+        <p data-map-th="ใช้คีย์ทดสอบจากบัญชี Google ส่วนตัวของคุณ ระบบจะส่งคีย์ไปยัง Google และใช้ได้จนกว่าจะโหลดหน้านี้ใหม่">Use a demo key from your personal Google account. This page sends the key to Google and keeps it until you reload.</p>
+        <a class="guide-link" href="https://developers.google.com/maps/demo-key" target="_blank" rel="noopener noreferrer" data-map-th="รับคีย์ทดสอบฟรีจาก Google ↗">Get a free Maps Demo Key ↗</a>
+        <label class="field">
+          <span>Maps Demo Key</span>
+          <input id="map-key" type="password" required autocomplete="off" spellcheck="false" maxlength="200" />
+        </label>
+        <div class="guide-actions">
+          <button type="submit" class="button" data-map-th="เชื่อมต่อ Google Maps">Connect Google Maps</button>
+          <button type="button" class="map-link" id="keep-osm" data-map-th="ใช้ OpenStreetMap">Use OpenStreetMap</button>
+        </div>
+      </form>
+      <div class="explore-body">
+        <section class="explore-map" aria-label="Interactive map">
+          <div id="place-map"></div>
+          <div id="google-map" hidden></div>
+          <div class="map-language" role="group" aria-label="Map language">
+            <button type="button" data-map-language="en" lang="en" aria-label="English">EN</button>
+            <button type="button" data-map-language="th" lang="th" aria-label="ภาษาไทย">ไทย</button>
+          </div>
+          <button type="button" id="search-area" hidden data-map-th="ค้นหาในบริเวณนี้">Search this area</button>
+          <div class="map-notice" id="map-notice" hidden>
+            <span id="map-status" role="status"></span>
+            <button id="map-retry" type="button" hidden>Retry map</button>
+          </div>
+          <p id="route-summary" hidden role="status"></p>
+        </section>
+        <section class="place-panel">
+          <div id="place-browser">
+            <div class="place-filters">
+              <div class="place-tabs" role="group" aria-label="Place categories">
+                <button type="button" data-category-map="sights" data-map-th="สถานที่เที่ยว">Attractions</button>
+                <button type="button" data-category-map="food" data-map-th="ร้านอาหารและคาเฟ่">Restaurants &amp; cafés</button>
+              </div>
+              <form id="place-query" role="search">
+                <input type="search" id="place-search" placeholder="Search places, beaches, temples…" aria-label="Search places" autocomplete="off" />
+                <button type="submit" class="map-link" id="submit-search" hidden data-map-th="ค้นหา">Search</button>
+              </form>
+              <div class="place-tools">
+                <span id="place-total" role="status"></span>
+                <button type="button" class="guide-link" id="nearby" data-map-th="ใกล้ฉัน">Near me</button>
+                <button type="button" class="guide-link" id="clear-area" hidden data-map-th="ดูทั้งหมด">Clear area</button>
+              </div>
+              <p class="guide-message" id="browse-message" role="status"></p>
+              <p id="google-privacy" hidden class="guide-note" data-map-th="Google Maps รับคำค้นหาและตำแหน่งเมื่อคุณเลือกใช้">Google Maps receives your searches and any location you choose to use.</p>
+            </div>
+            <div id="place-results"></div>
+            <div class="place-pages" hidden>
+              <button type="button" id="place-prev" data-map-th="← ก่อนหน้า">← Previous</button>
+              <span id="page-count"></span>
+              <button type="button" id="place-next" data-map-th="ถัดไป →">Next →</button>
+            </div>
+          </div>
+          <div id="place-details" hidden>
+            <button type="button" id="back-to-results" class="guide-link" data-map-th="← กลับไปที่ผลการค้นหา">← Back to results</button>
+            <div id="place-info"></div>
+            <div class="guide-actions">
+              <button type="button" class="button" id="get-route" data-map-th="เส้นทาง">Directions</button>
+              <button type="button" class="map-link" id="plan-place" data-map-th="เพิ่มในทริป">Add to trip</button>
+            </div>
+            <section id="route-panel" hidden>
+              <h4 data-map-th="จุดเริ่มต้น">Starting point</h4>
+              <div class="route-options">
+                <button type="button" id="use-location" data-map-th="ตำแหน่งของฉัน">My location</button>
+                <button type="button" id="pick-start" data-map-th="เลือกบนแผนที่">Pick on map</button>
+              </div>
+              <p id="route-origin"></p>
+              <div class="route-options">
+                <select id="route-mode" aria-label="Travel mode">
+                  <option value="car" data-map-th="ขับรถ">Driving</option>
+                  <option value="foot" data-map-th="เดิน">Walking</option>
+                </select>
+                <button type="button" id="draw-route" disabled data-map-th="แสดงเส้นทาง">Show route</button>
+              </div>
+              <p id="route-message" role="status" class="guide-message"></p>
+              <a class="guide-link" id="navigate" target="_blank" rel="noopener noreferrer" data-map-th="นำทางด้วย Google Maps ↗">Navigate in Google Maps ↗</a>
+              <p id="osm-route-note" class="guide-note" data-map-th="เมื่อแสดงเส้นทาง พิกัดทั้งสองจะถูกส่งไปยัง OSRM ของ FOSSGIS และบันทึกในระบบของบริการ">Show route sends both points to FOSSGIS for routing. The service logs requests.</p>
+              <p id="google-route-note" class="guide-note" hidden data-map-th="ระบบส่งจุดเริ่มต้นและปลายทางไปยัง Google เส้นทางเดินอาจไม่มีทางเท้าหรือทางเดินที่ชัดเจน">Google receives both route points. Walking routes may be missing sidewalks or pedestrian paths.</p>
+            </section>
+            <section id="add-place-panel" hidden>
+              <label class="field" id="stop-label" hidden>
+                <span data-map-th="ตั้งชื่อจุดแวะสำหรับแผนเที่ยวของคุณ">Your name for this stop</span>
+                <input type="text" id="stop-name" maxlength="250" autocomplete="off" />
+              </label>
+              <div class="route-options">
+                <select id="stop-day" aria-label="Trip day"></select>
+                <select id="stop-time" aria-label="Time of day"></select>
+              </div>
+              <p id="replace-note" class="guide-note"></p>
+              <button type="button" class="button button-full" id="add-stop" data-map-th="เพิ่มในแผนเที่ยว">Add to planner</button>
+            </section>
+            <div class="place-tools">
+              <button type="button" class="guide-link" id="start-here" data-map-th="เริ่มจากที่นี่">Start a route here</button>
+              <button type="button" class="guide-link" id="near-place"></button>
+            </div>
+            <dl id="place-facts"></dl>
+            <div id="place-links"></div>
+            <p class="guide-note" id="source-date"></p>
+          </div>
+        </section>
+      </div>
+    </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="planner.js"></script>
     <script src="app.js"></script>
+    <script src="dashboard.js"></script>
     <script src="auth.js"></script>
+    <script src="leaflet/leaflet.js"></script>
+    <script src="google-map.js"></script>
+    <script src="map-labels.js"></script>
+    <script src="explore.js"></script>
   </body>
 </html>

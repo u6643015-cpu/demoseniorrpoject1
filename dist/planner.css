@@ -1,0 +1,367 @@
+/* The navigation, costs and actions stay in sight while the current step scrolls. */
+#planner-modal { padding: min(3dvh, 28px) 3vw; }
+.planner-modal {
+  --gutter: clamp(24px, 3.1vw, 42px);
+  --help: #586c66;
+  --border: #cfdbd5;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(1110px, 100%);
+  height: min(820px, 94dvh);
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--pine-deep);
+  box-shadow: 0 30px 100px #02191452;
+  font-size: 14px;
+}
+.plan-symbols { position: absolute; }
+.plan-icon { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.planner-modal button, #explore button { transition: color .15s, background-color .15s, box-shadow .15s, border-color .15s; }
+.planner-modal :is(button, summary):focus-visible, #explore button:focus-visible { outline: 3px solid #b37b2b; outline-offset: 2px; }
+.planner-modal :is(.plan-primary, .plan-secondary, .save-plan, :where(#apply-budget), .test-data-button, .button), #explore :is(.map-link, .button, .route-options button, .place-pages button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  padding: 10px 17px; min-height: 44px; border: 1px solid var(--border, #c1d2cc); border-radius: 10px;
+  font: 600 14px/1.35 var(--sans); text-transform: none; letter-spacing: normal;
+  color: var(--pine); background: white;
+}
+.planner-modal :is(.plan-secondary, .save-plan, .test-data-button):hover, #explore :is(.map-link,.place-pages button):hover {
+  background: #eff6f2; border-color: #87a9a1;
+}
+.planner-modal :is(.plan-primary, .button, :where(#apply-budget)), #explore :is(.button, #draw-route) {
+  color: white; background: var(--pine); border-color: var(--pine); box-shadow: 0 2px 3px #12373315;
+}
+.planner-modal :is(.plan-primary, .button, :where(#apply-budget)):hover, #explore :is(.button, #draw-route):hover {
+  background: #076453; border-color: #076453; box-shadow: 0 3px 9px #08362e24;
+}
+.planner-modal button:disabled { opacity: .5; cursor: default; box-shadow: none; }
+.planner-heading, .planner-heading h2, .planner-saves, .plan-actions, .plan-tools, .traveler-composition-head {
+  display: flex; align-items: center; gap: 14px;
+}
+.planner-heading { padding: 19px 27px 19px var(--gutter); border-bottom: 1px solid var(--line); }
+.planner-heading h2 { margin: 0 auto 0 0; font: 31px/1.1 var(--serif); letter-spacing: -.035em; gap: 12px; }
+.planner-heading h2 .plan-icon { color: #ad7831; width: 33px; height: 33px; }
+.planner-heading .modal-close, #explore-close {
+  position: static; flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  margin: 0; padding: 0; border: 0; line-height: 1; color: var(--pine-deep); background: #f0f4f1;
+}
+.planner-heading .modal-close:hover, #explore-close:hover { background: #dfeae4; }
+.planner-heading .save-plan { min-height: 40px; padding: 8px 15px; font-size: 13px; gap: 7px; }
+.planner-modal:has(.booking-review:not([hidden])) .planner-saves { display: none; }
+#planner-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(314px, 33%, 372px);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas: "steps steps" "editor preview" "actions preview";
+  min-height: 0;
+}
+.plan-steps { grid-area: steps; display: flex; justify-content: space-between; padding: 0 var(--gutter); box-shadow: inset 0 -1px #dfe7e3; }
+.plan-steps button {
+  display: flex; gap: 10px; align-items: center; justify-content: center;
+  padding: 17px 3px 14px; border: 0; border-bottom: 3px solid transparent; background: transparent;
+  color: #61736c; font-size: 14px; font-weight: 600;
+}
+.plan-steps b {
+  display: grid; place-items: center; width: 27px; height: 27px; font: 600 13px/1 var(--sans);
+  background: #eef2f0; border-radius: 50%; font-variant-numeric: tabular-nums;
+}
+.plan-steps button:hover, .plan-steps [aria-current] { color: var(--pine); border-bottom-color: #bccec6; }
+.plan-steps button[aria-current] { border-bottom-color: var(--pine); }
+.plan-steps [aria-current] b { color: #fff; background: var(--pine); }
+.plan-editor, .trip-preview, .booking-review { min-width: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.plan-editor { grid-area: editor; padding: 29px var(--gutter); scroll-padding: 18px; }
+.plan-actions { grid-area: actions; padding: 17px var(--gutter); justify-content: space-between; border-top: 1px solid #e0e7e3; }
+#plan-back svg { transform: rotate(180deg); }
+.plan-actions .plan-primary { min-width: 164px; min-height: 47px; gap: 16px; }
+.plan-actions .plan-secondary { padding-inline: 14px; }
+.plan-actions .plan-secondary:hover { color: #076453; text-decoration: underline; text-underline-offset: 4px; }
+#show-estimate { display: none; }
+.plan-editor h3, .tier-picker legend { color: var(--pine-deep); margin: 0 0 19px; font: 27px/1.2 var(--serif); letter-spacing: -.025em; }
+.plan-editor h3:focus { outline: none; }
+.form-grid, .meal-builder, .budget-range-inputs { display: grid; gap: 18px 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.field-wide { grid-column: 1 / -1; }
+.planner-modal .field, .budget-input { display: flex; flex-direction: column; position: relative; gap: 7px; }
+.planner-modal .field > span, .budget-input > span, .party-counter label {
+  font-size: 13px; color: #314941; font-weight: 600; text-transform: none; letter-spacing: normal;
+}
+.planner-modal .field :is(input, select, textarea), .budget-money {
+  color: #19342d; padding: 11px 13px; height: 47px; min-height: 47px; min-width: 0;
+  border: 1px solid var(--border); border-radius: 10px; font-size: 15px; text-overflow: ellipsis;
+  background-color: #fff; box-shadow: 0 1px 3px #07382808;
+}
+.planner-modal .field :is(input, select, textarea):hover, .budget-money:hover { border-color: #96b1a5; }
+.planner-modal .field select, #explore .route-options select, .explore-head select {
+  cursor: pointer; appearance: none; padding-right: 35px;
+  background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3.5 6 4.5 4.5L12.5 6' fill='none' stroke='%23435f58' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.7'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.planner-modal .field :is(input,select,textarea):focus, .budget-money:focus-within, .party-counter > div:focus-within {
+  border-color: #388574; box-shadow: 0 0 0 3px #18746016;
+}
+.planner-modal .has-icon :is(input, select) { padding-left: 42px; }
+.has-icon .plan-icon { position: absolute; bottom: 14px; left: 14px; color: #53796f; pointer-events: none; }
+.planner-modal .field textarea { height: auto; resize: vertical; text-overflow: clip; }
+.field-hint, .budget-input small, .plan-editor p, .tier-budget-note, .fine-dining-toggle small, .plan-more p {
+  color: var(--help); font-size: 12px; line-height: 1.55;
+}
+.traveler-composition, .plan-editor .second-heading, .tier-picker { margin-top: 28px; }
+.traveler-composition { position: relative; }
+.traveler-composition-head { justify-content: space-between; margin-bottom: 16px; }
+.traveler-composition-head h3 { margin: 0; }
+.traveler-composition-head span, .plan-more small { color: var(--help); font-size: 12px; font-weight: 400; }
+.traveler-counts, .tier-picker-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.party-counter > div { display: flex; align-items: center; padding: 6px 9px; border: 1px solid var(--border); border-radius: 10px; margin-top: 7px; }
+.party-counter button, #day-switcher > button {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #c7dad1;
+  color: var(--pine); background: #f2f7f5; font: 20px/1 var(--sans); display: grid; place-content: center;
+}
+.party-counter button:not(:disabled):hover, #day-switcher > button:not(:disabled):hover { background: var(--pine); color: white; border-color: var(--pine); }
+.party-counter input { min-width: 0; width: 100%; appearance: textfield; background: transparent; border: 0; padding: 0; outline: 0; text-align: center; font-size: 16px; font-weight: 600; color: var(--pine-deep); }
+.party-counter input::-webkit-inner-spin-button { appearance: none; }
+#traveler-status:not(.invalid) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.plan-editor p.invalid, .estimate-budget-alert { color: #a14327; font-weight: 600; }
+.plan-more { border-block: 1px solid #dfe7e3; margin-top: 28px; }
+.plan-more summary { display: flex; align-items: center; gap: 10px; padding: 17px 0; font-size: 15px; font-weight: 600; list-style: none; cursor: pointer; }
+.plan-more summary::-webkit-details-marker { display: none; }
+.plan-more summary::after { content: ""; margin: 0 5px 4px auto; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.plan-more[open] summary::after { transform: rotate(225deg); margin-bottom: -4px; }
+#arrival-options .form-grid { padding: 4px 0 20px; }
+
+/* Destination and cost summary */
+.trip-preview { grid-area: preview; padding: 25px 27px; background: #f6f7f1; border-left: 1px solid #e2e9e1; }
+.trip-art { width: 100%; height: clamp(105px, 16dvh, 148px); display: block; border-radius: 13px; }
+.trip-meta { padding: 16px 0 17px; }
+.trip-meta h3 { margin: 0 0 8px; font: 30px/1.1 var(--serif); letter-spacing: -.025em; }
+.trip-meta p, #estimate-breakdown dt { display: flex; margin: 4px 0 0; align-items: center; gap: 9px; font-size: 13px; color: #465f55; }
+.trip-preview .plan-icon { width: 17px; height: 17px; color: #568072; }
+#estimate-breakdown { display: grid; gap: 11px; padding: 18px 0; margin: 0; border-block: 1px solid #d7e0d7; font-variant-numeric: tabular-nums; }
+#estimate-breakdown div, .price-total > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#estimate-breakdown dt { margin: 0; font-size: 14px; }
+#estimate-breakdown dd { margin: 0; font-weight: 600; }
+.price-total { margin-top: 14px; font-weight: 600; }
+.price-total strong { font: 30px/1.3 var(--serif); }
+.price-total > span, .price-total small { display: block; color: var(--help); text-align: right; font-size: 12px; font-weight: 400; }
+.price-total > span { font-weight: 600; color: var(--pine); }
+#budget-balance { margin: 13px 0; font-size: 12px; font-weight: 600; }
+#budget-balance meter { display: block; width: 100%; height: 13px; margin-bottom: 4px; }
+#budget-balance meter::-webkit-meter-bar { border: 0; background: #dce5dd; }
+#budget-balance meter::-webkit-meter-optimum-value { background: var(--pine); }
+#budget-balance.over meter::-webkit-meter-optimum-value { background: #af562d; }
+.estimate-budget-alert { margin: 9px 0; font-size: 12px; }
+.estimate-budget-alert:empty { display: none; }
+.cost-help { margin-top: 16px; border-bottom: none; }
+.cost-help summary { padding: 13px 0 0; font-size: 13px; }
+
+/* Budget, meals and daily plans */
+.plan-editor .section-hint, .budget-advisor-head p { margin: -10px 0 19px; font-size: 14px; }
+.budget-money { display: flex; gap: 10px; align-items: center; }
+.budget-money b { font-size: 18px; font-weight: 500; color: #567a6f; }
+.budget-money input { width: 100%; min-width: 0; font-size: 16px; padding: 0; border: none; outline: 0; }
+.budget-prompt { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px; margin-top: 18px; border-radius: 12px; background: #eef5ef; }
+.budget-prompt span { display: block; margin-top: 4px; font-size: 13px; color: #476054; }
+#apply-budget { flex: none; }
+.budget-prompt:has(button:disabled) button { display: none; }
+.budget-prompt:has(button:disabled) ~ .budget-note, .budget-input > small { display: none; }
+#budget-recommendations { margin-top: 12px; }
+.budget-recommendations article { border-top: 1px solid var(--line); padding: 13px 0; }
+.budget-recommendations article > span { display: block; font-size: 11px; letter-spacing: .07em; color: #8a622a; margin-bottom: 5px; }
+.budget-recommendations p { margin: 5px 0 0; }
+.tier-picker { padding: 0; border: 0; width: 100%; margin-inline: 0; }
+.tier-picker legend { padding: 0; margin-bottom: 15px; }
+.tier-picker label { position: relative; cursor: pointer; }
+.tier-picker input { position: absolute; right: 10px; top: 11px; width: 16px; height: 16px; accent-color: var(--pine); }
+.tier-picker label > span { display: flex; flex-direction: column; gap: 4px; padding: 15px 12px; height: 100%; border: 1px solid var(--border); border-radius: 12px; }
+.tier-picker input:checked + span { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); background: #eff7f1; }
+.tier-picker input:disabled + span { cursor: default; opacity: .5; }
+.tier-picker strong { padding-right: 21px; }
+.tier-picker small { font-size: 12px; color: var(--help); }
+.tier-budget-note { display: block; margin-top: 12px; }
+.fine-dining-toggle { display: flex; align-items: start; gap: 10px; margin-top: 17px; cursor: pointer; }
+.fine-dining-toggle input { flex: none; width: 18px; height: 18px; accent-color: var(--pine); margin: 2px; }
+.fine-dining-toggle small, .meal-plan-item small { display: block; margin-top: 4px; }
+.plan-tools { justify-content: space-between; flex-wrap: wrap; margin: 16px 0; }
+.meal-plan-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f2f6f2; border-radius: 10px; padding: 11px 14px; margin-top: 8px; }
+.meal-plan-item button { width: 34px; height: 34px; flex: none; border: none; background: #fff; border-radius: 50%; color: var(--pine); font-size: 21px; }
+.meal-empty, .meal-plan-item small { font-size: 13px; color: var(--help); }
+#day-switcher, #trip-days { display: flex; align-items: center; gap: 8px; }
+#day-switcher { margin: 20px 0; }
+#trip-days { position: relative; min-width: 0; flex: 1; overflow-x: auto; scrollbar-width: thin; padding: 3px; }
+#trip-days button { flex: 1 0 auto; min-width: 94px; border: 1px solid var(--border); border-radius: 10px; background: white; padding: 8px 10px; font-weight: 600; color: var(--pine); }
+#trip-days small { display: block; font-weight: 400; margin-top: 2px; }
+#trip-days [aria-pressed=true] { background: var(--pine); color: white; border-color: var(--pine); }
+.itinerary-day-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 0 0 12px; }
+.itinerary-day-head span { font-size: 12px; color: var(--help); }
+.itinerary-slots { display: grid; gap: 10px; }
+.itinerary-slots .field { display: grid; align-items: center; grid-template-columns: 96px minmax(0, 1fr); }
+.itinerary-slots .field textarea { field-sizing: content; resize: none; max-height: 170px; line-height: 1.5; }
+.itinerary-day-meals { color: var(--pine); background: #eef5ef; padding: 11px; border-radius: 10px; }
+.plan-editor .itinerary-note { margin: 14px 0 20px; }
+.booking-review { padding: 18px var(--gutter) 30px; align-items: start; }
+.review-tools { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.review-lines .review-day { display: grid; gap: 5px; justify-content: normal; }
+.review-lines .review-day span { color: var(--pine); font-weight: 600; }
+.review-lines .review-day strong { white-space: pre-line; max-width: none; text-align: left; }
+.checkout-card, .review-card { border-radius: 14px; padding: 22px; }
+.review-lines div { gap: 20px; font-size: 13px; }
+.review-lines strong { max-width: 65%; }
+.review-confirmation-note, .secure-row small, .checkout-card > p { font-size: 12px; }
+
+/* The map uses the same controls as the editor. */
+#explore { border-radius: 20px; background: white; }
+#explore .explore-head { gap: 14px; padding: 18px 24px; }
+#explore-close { margin-left: auto; color: white; background: #ffffff17; }
+#explore-close:hover { background: #ffffff32; }
+.explore-head h2 { margin-right: 10px; }
+#explore-destination, #map-provider { padding-right: 32px; background-color: #fff; border-color: transparent; color: var(--pine); border-radius: 9px; }
+#explore .place-filters { background: white; }
+#place-search, #explore .route-options select, #map-setup input, #stop-name, #route-panel, #add-place-panel, #route-summary { border-radius: 10px; }
+#explore .guide-actions { align-items: stretch; }
+#explore .button:hover, .planner-modal .button:hover { transform: none; }
+#place-details:has(#add-place-panel:not([hidden])) #plan-place { background: var(--pine); color: white; }
+#place-details:has(#add-place-panel:not([hidden])) #get-route { background: white; color: var(--pine); border-color: #c4d5cc; }
+#explore .guide-link { text-decoration: none; }
+#explore .guide-link:hover { text-decoration: underline; }
+#place-info h3 { margin-top: 17px; font-size: 32px; }
+#place-info p:not(.place-type) { display: inline; margin-right: 8px; }
+#place-details .place-tools { padding: 10px 0; border-block: 1px solid var(--line); }
+#place-facts { font-size: 14px; }
+#place-facts > div { padding: 12px 0; }
+#route-panel, #add-place-panel { padding: 16px; background: #f1f6f3; }
+#explore .route-options button { background: #fff; border-color: #c4d5cc; border-radius: 9px; }
+#explore .route-options button:hover { color: var(--pine); border-color: var(--pine); }
+#explore .route-options #draw-route { background: var(--pine); color: white; border-color: var(--pine); padding: 9px; font-size: 13px; }
+#explore .route-options #draw-route:hover { background: #076453; }
+#route-origin { margin: 13px 0; }
+#route-message { color: var(--help, #496358); }
+#navigate { margin: 7px 0 0; font-size: 14px; }
+#route-summary { bottom: 42px; }
+#place-links { gap: 8px 14px; }
+
+@media (max-height: 780px) and (min-width: 821px) {
+  .planner-heading { padding-block: 12px; }
+  .plan-steps button { padding-block: 11px 9px; }
+  .plan-editor { padding-block: 18px; }
+  .traveler-composition, .plan-more, .plan-editor .second-heading, .tier-picker { margin-top: 18px; }
+  .plan-actions { padding-block: 12px; }
+  .trip-preview { padding: 18px 22px; }
+  .trip-meta { padding-block: 12px; }
+  #estimate-breakdown { padding-block: 12px; gap: 7px; }
+  .price-total { margin-top: 9px; }
+}
+@media (max-width: 1000px) {
+  .planner-modal { --gutter: 23px; }
+  .plan-steps button { font-size: 13px; gap: 6px; }
+  .traveler-counts, .tier-picker-grid, .form-grid, .meal-builder { column-gap: 12px; }
+  .party-counter > div { padding-inline: 5px; }
+  .plan-tools { gap: 8px; }
+  .plan-tools :is(.plan-secondary, .plan-primary) { font-size: 13px; padding-inline: 12px; }
+  .tier-picker-grid { grid-template-columns: 1fr; gap: 9px; }
+  .tier-picker label > span { flex-direction: row; padding: 13px 38px 13px 13px; justify-content: space-between; }
+  .budget-prompt { flex-wrap: wrap; gap: 10px; }
+}
+@media (max-width: 820px) {
+  #planner-modal { padding: 0; }
+  .planner-modal { --gutter: 20px; width: 100%; height: 100dvh; border-radius: 0; }
+  #planner-form { grid-template-areas: "steps" "editor" "actions"; grid-template-columns: minmax(0, 1fr); }
+  .planner-heading { padding: 14px var(--gutter); gap: 10px; }
+  .planner-heading h2 { font-size: 25px; }
+  .planner-heading h2 .plan-icon { height: 26px; width: 26px; }
+  .trip-preview { grid-area: editor; z-index: 1; display: none; border: none; padding: var(--gutter); }
+  .show-preview .trip-preview { display: block; }
+  .trip-art { height: auto; max-height: 185px; }
+  .plan-editor { padding-block: 22px; }
+  .plan-actions { padding: 12px var(--gutter) max(12px,env(safe-area-inset-bottom)); gap: 12px; }
+  .plan-actions .plan-primary { min-width: 0; gap: 8px; font-size: 14px; padding: 11px 14px; }
+  .plan-actions .plan-secondary { justify-content: center; width: 40px; height: 44px; background: #eff5f1; border-radius: 10px; flex: none; }
+  .plan-actions .plan-secondary span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  #show-estimate { display: grid; margin-right: auto; text-align: left; border: 0; padding: 0; background: transparent; color: var(--pine); }
+  #show-estimate span { font-size: 12px; }
+  #show-estimate strong { font-size: 17px; }
+  #show-estimate span::after { display: inline-block; content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(-45deg); margin-left: 7px; }
+  #show-estimate[aria-expanded=true] span::after { transform: rotate(135deg); vertical-align: 2px; }
+  .booking-review { grid-template-columns: minmax(0,1fr); }
+  .plan-tools :is(.plan-secondary, .plan-primary) { flex: auto; }
+  #explore { border-radius: 0; }
+  #explore .explore-head { gap: 8px; padding: 10px; }
+  #explore .explore-head select { padding: 9px 22px 9px 7px; background-position: right 5px center; }
+  #explore .explore-head h2 { margin: 0; }
+  #explore .guide-actions button { padding-inline: 7px; }
+}
+@media (max-width: 660px) {
+  .planner-modal { --gutter: 17px; }
+  .planner-heading { gap: 8px; }
+  .planner-heading h2 { font-size: 22px; gap: 7px; }
+  .planner-heading .save-plan { font-size: 13px; min-height: 38px; padding: 8px 10px; }
+  .planner-saves { gap: 8px; }
+  .planner-heading:has(#open-saved-trips:not([hidden])) h2 .plan-icon { display: none; }
+  .planner-heading:has(#open-saved-trips:not([hidden])) .save-plan { width: 38px; }
+  .planner-heading:has(#open-saved-trips:not([hidden])) .save-plan span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .plan-steps { padding: 0 5px; }
+  .plan-steps button { flex: 1; justify-content: start; padding: 10px 2px; flex-direction: column; font-size: 12px; gap: 5px; line-height: 1.2; }
+  .plan-steps [data-step=stay] { flex: 1.25; }
+  .plan-steps b { width: 24px; height: 24px; font-size: 12px; }
+  .plan-editor h3, .tier-picker legend { font-size: 24px; margin-bottom: 15px; }
+  .traveler-composition-head h3 { margin: 0; }
+  .traveler-composition-head { margin-bottom: 10px; }
+  .planner-modal .field :is(select,input,textarea), .budget-money { font-size: 16px; }
+  .form-grid, .meal-builder { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .meal-builder { grid-template-columns: 1fr 1fr; }
+  .meal-builder label:nth-child(n+3) { grid-column: 1 / -1; }
+  .traveler-counts { grid-template-columns: 1fr; gap: 0; }
+  .party-counter { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+  .party-counter label { font-size: 15px; }
+  .party-counter > div { margin: 0; padding: 0; border-color: transparent; width: 126px; }
+  .party-counter button { width: 36px; height: 36px; }
+  .plan-more { margin-top: 14px; }
+  .budget-range-inputs { gap: 10px; }
+  .budget-money { gap: 5px; padding-inline: 10px; }
+  .itinerary-slots .field { display: flex; align-items: stretch; gap: 5px; }
+  .itinerary-slots .field textarea { min-height: 56px; }
+  .plan-editor .section-hint, .budget-advisor-head p { margin-top: -6px; }
+  .review-card, .checkout-card { padding: 16px; }
+  .review-tools .plan-secondary { font-size: 13px; padding-inline: 10px; }
+  .review-total { flex-wrap: wrap; }
+  .review-lines div { flex-direction: column; gap: 4px; }
+  .review-lines strong { max-width: none; text-align: left; }
+  .toast { bottom: 90px; }
+}
+@media (max-width: 400px) {
+  .plan-steps button { font-size: 11px; }
+  .plan-actions { gap: 8px; padding-inline: 12px; }
+  .plan-actions .plan-primary { padding-inline: 10px; font-size: 13px; }
+  .plan-actions .plan-primary svg { display: none; }
+  #show-estimate strong { font-size: 15px; }
+  .tier-picker label > span { flex-wrap: wrap; }
+  .planner-heading h2 .plan-icon { display: none; }
+  .planner-heading h2 { font-size: 20px; }
+  .planner-heading .save-plan { padding: 7px 9px; min-height: 38px; font-size: 12px; }
+  .planner-heading .modal-close { width: 34px; height: 34px; }
+  .plan-steps [data-step=basics] { flex: 1.16; }
+  .plan-editor .traveler-composition-head h3 { font-size: 21px; }
+  .traveler-composition-head span { text-align: right; }
+  .plan-tools { flex-wrap: nowrap; }
+  .plan-tools :is(.plan-primary, .plan-secondary) { padding-inline: 6px; font-size: 12px; gap: 4px; }
+}
+@media (max-width: 365px) {
+  .planner-heading .save-plan svg { display: none; }
+  .planner-heading:has(#open-saved-trips:not([hidden])) .save-plan svg { display: block; }
+  .plan-steps [data-step=stay] { flex: 1.36; }
+  .plan-steps [data-step=meals] { flex: .82; }
+  .plan-tools button svg { display: none; }
+}
+
+@media print {
+  body:has(#planner-modal.open .booking-review:not([hidden])) { overflow: visible; background: white; }
+  body:has(#planner-modal.open .booking-review:not([hidden])) > :not(#planner-modal),
+  #planner-modal.open :is(.modal-backdrop, .planner-heading, .review-tools, .checkout-card, .plan-symbols) { display: none; }
+  #planner-modal.open:has(.booking-review:not([hidden])),
+  #planner-modal.open:has(.booking-review:not([hidden])) :is(.planner-modal, .booking-review, .review-card) {
+    display: block; position: static; transform: none; overflow: visible;
+    width: auto; height: auto; max-height: none; padding: 0; border: 0; box-shadow: none;
+  }
+  .review-lines div, .review-total { break-inside: avoid; }
+  .review-lines div { padding: 7px 0; }
+  .review-card h3 { margin-bottom: 12px; }
+}

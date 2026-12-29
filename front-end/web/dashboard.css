@@ -1,0 +1,174 @@
+/* Planner shortcuts */
+.save-plan, .library-heading, .traveler-header, .trip-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.save-plan {
+  justify-content: center;
+  flex: none;
+  gap: 9px;
+  min-height: 42px;
+  padding: 9px 16px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  font-size: 13px;
+  font-weight: 600;
+}
+.save-plan:hover { background: rgba(11,74,64,.08); }
+.trip-link, .traveler-header button {
+  border: none;
+  padding: 5px 0;
+  color: var(--pine);
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.booking-request { padding-bottom: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.booking-request h4 { margin: 0; color: var(--pine-deep); }
+.booking-request p { font-size: 12px; color: var(--muted); }
+.booking-request .button { margin: 0; }
+.save-plan:disabled, .dashboard button:disabled, #save-request:disabled { opacity: .55; cursor: wait; }
+.modal-shell { grid-template-columns: minmax(0, 1fr); }
+.planner-modal, .account-modal { max-height: calc(100dvh - 50px); overscroll-behavior: contain; }
+.planner-modal :is(.field, fieldset, .review-card, .checkout-card, .budget-advisor, .budget-input, .itinerary-day) { min-width: 0; }
+.planner-modal :is(.review-lines, .meal-plan-item, .itinerary-day-meals) { overflow-wrap: anywhere; }
+.toast { pointer-events: none; }
+.site-header .account-trigger { max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 781px) and (max-width: 1120px) {
+  .nav-shell { grid-template-columns: auto 1fr auto; gap: 12px; }
+  .nav-links { gap: 12px; }
+  .nav-actions { gap: 8px; }
+  .nav-actions .text-button { display: block; max-width: 88px; }
+  .nav-actions .button-small { padding: 0 12px; }
+  .brand-copy small { letter-spacing: .15em; }
+}
+@media (min-width: 781px) and (max-width: 900px) {
+  .nav-actions .button-small { display: none; }
+}
+
+/* Account dashboard */
+.account-modal.has-account {
+  width: min(100%, 810px);
+  text-align: left;
+  padding: 0;
+}
+.has-account > :not(.dashboard, .modal-close) { display: none; }
+.has-account > .modal-close { color: white; border-color: #ffffff50; }
+.traveler-header {
+  gap: 20px;
+  background: var(--pine-deep);
+  color: white;
+  padding: 32px 83px 32px 36px;
+}
+.traveler-initial {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--gold-light);
+  color: var(--gold-light);
+  font: italic 32px var(--serif);
+}
+.traveler-identity { min-width: 0; overflow-wrap: anywhere; }
+.traveler-label { color: var(--gold-light); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
+.traveler-header h2 { margin: 3px 0 5px; color: white; line-height: 1.1; }
+.traveler-header p { margin: 0; color: #d5e4de; font-size: 13px; }
+.traveler-header button { margin-left: auto; color: white; white-space: nowrap; font-weight: 400; }
+.dashboard-nav {
+  display: flex;
+  gap: 28px;
+  padding: 0 36px;
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+.dashboard-nav button {
+  padding: 17px 1px 14px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.dashboard-nav button[aria-pressed="true"] { border-color: var(--gold); color: var(--pine); }
+.dashboard-content { padding: 28px 36px 36px; }
+.dashboard-content h3, .library-empty h4, .trip-card h4 { margin: 0; color: var(--pine-deep); font: 28px/1.2 var(--serif); }
+.dashboard-content .button { min-height: 42px; padding: 0 16px; }
+.dashboard-content .auth-message:not(:empty) { font-size: 13px; margin-bottom: 12px; }
+.library-heading { justify-content: space-between; }
+#library-caption, .library-empty p, .trip-card p { margin: 5px 0 0; color: #566861; font-size: 13px; }
+.library-empty {
+  text-align: center;
+  margin-top: 22px;
+  padding: 38px 18px;
+  border: 1px dashed #afc6bd;
+  background: #f2f5ef;
+  color: var(--pine);
+}
+.library-empty h4 { margin-top: 10px; font-size: 24px; }
+.library-empty p { max-width: 355px; margin: 8px auto 0; }
+#trip-list { display: grid; gap: 14px; }
+#trip-list:not(:empty) { margin-top: 20px; }
+.trip-card {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.trip-card time {
+  align-self: start;
+  text-align: center;
+  color: var(--pine);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font: 28px/1.4 var(--serif);
+}
+.trip-card time span {
+  display: block;
+  background: var(--pine);
+  padding: 3px 0;
+  color: white;
+  font: 600 11px var(--sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.trip-card h4 { font-size: 23px; overflow-wrap: anywhere; }
+.trip-actions { flex-direction: column; gap: 5px; }
+.trip-actions .trip-link { font-size: 12px; color: #814134; }
+.trip-actions .button { width: 100%; }
+.trip-card .booking-status { color: var(--pine); font-weight: 600; }
+.trip-card .booking-status.cancelled { color: #814134; }
+.trip-card details { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; font-size: 13px; overflow-wrap: anywhere; }
+.trip-card summary { cursor: pointer; font-weight: 600; color: var(--pine); }
+#profile-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+#profile-settings h3 { font-size: 24px; }
+#profile-settings form { min-width: 0; }
+#profile-settings input[readonly] { background: var(--sand); color: #53655e; }
+@media (max-width: 680px) {
+  .modal-shell { padding: 10px; }
+  .planner-modal, .account-modal { max-height: calc(100dvh - 20px); }
+  .step-indicator { display: none; }
+  .traveler-header { padding: 22px 60px 22px 20px; gap: 12px; flex-wrap: wrap; }
+  .traveler-initial { display: none; }
+  .traveler-header button { margin-left: 0; }
+  .traveler-header h2 { font-size: 27px; }
+  .dashboard-nav { padding: 0 18px; gap: 10px; justify-content: space-between; }
+  .dashboard-nav button { font-size: 13px; }
+  .dashboard-content { padding: 22px 16px; }
+  .dashboard-content h3 { font-size: 23px; }
+  .dashboard-content .button { padding: 0 10px; font-size: 12px; }
+  .trip-card { grid-template-columns: 48px 1fr; gap: 12px; padding: 14px; }
+  .trip-actions { grid-column: 1 / -1; flex-direction: row; gap: 16px; }
+  .trip-actions .button { width: auto; }
+  #profile-settings { grid-template-columns: minmax(0,1fr); }
+  .toast { bottom: 12px; left: 12px; right: 12px; }
+}
